@@ -1,1339 +1,794 @@
-```html
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0f172a" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="mobile-web-app-capable" content="yes" />
   <title>Hotel Audit English Coach</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Inter Font -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
-          colors: {
-            brand: {
-              400: '#34d399',
-              500: '#10b981',
-              600: '#059669',
-            }
-          }
-        }
-      }
-    }
-  </script>
   <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #273549;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --border: #334155;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background-color: #0b1120;
-      color: #f1f5f9;
-      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 14px;
+      padding-bottom: 84px;
+      max-width: 680px;
+      margin: 0 auto;
     }
-    /* Smooth pulsing ring for active recording */
-    @keyframes recPulse {
-      0%, 100% { transform: scale(1); opacity: 0.9; }
-      50% { transform: scale(1.18); opacity: 0.45; }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding: 4px 2px;
     }
-    .rec-pulse {
-      animation: recPulse 1.3s ease-in-out infinite;
+    .brand h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.01em; }
+    .brand p { font-size: 0.78rem; color: var(--muted); }
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .pill {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
     }
-    /* Subtle scrollbar for dark UI */
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #0f172a; }
-    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .icon-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .status-banner {
+      display: none;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+      font-size: 0.8rem;
+      padding: 9px 12px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+    .status-banner.show { display: block; }
+    .status-banner.error {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 10px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent-dark);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .step-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .topic-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 6px; }
+    .muted { color: var(--muted); font-size: 0.84rem; }
+    .line-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .line-tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    .line-text { font-size: 1.02rem; font-weight: 500; margin-bottom: 8px; }
+    .tip-text { font-size: 0.78rem; color: #cbd5e1; margin-top: 6px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    button.btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 13px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-primary { background: var(--accent); color: #082f49; }
+    .btn-secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: var(--red); color: #fff; }
+    .btn-success { background: var(--green); color: #052e16; }
+    button.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .phrase-card {
+      background: var(--card-2);
+      border-left: 3px solid var(--accent);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 8px;
+    }
+    .phrase-head { font-weight: 700; font-size: 0.95rem; }
+    .phrase-sub { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+    .feedback-box {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+      font-size: 0.88rem;
+    }
+    .feedback-box h4 { font-size: 0.82rem; color: var(--accent); margin-top: 8px; margin-bottom: 2px; }
+    .feedback-box h4:first-child { margin-top: 0; }
+    audio { width: 100%; margin-top: 10px; height: 38px; }
+    .search-input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      margin-bottom: 10px;
+    }
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.72);
+      z-index: 50;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      width: 100%;
+      max-width: 460px;
+    }
+    .modal h2 { font-size: 1.05rem; margin-bottom: 10px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
+    .field input, .field select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+    }
+    .hidden { display: none !important; }
+    .badge {
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(56,189,248,0.16);
+      color: var(--accent);
+      margin-left: 6px;
+    }
+    .rec-dot {
+      display: inline-block;
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--red);
+      animation: pulse 1s infinite;
+    }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.25; } }
   </style>
 </head>
-<body class="font-sans antialiased min-h-screen flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200">
-
-  <!-- Toast Notification Container -->
-  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md flex flex-col gap-2 pointer-events-none"></div>
-
-  <!-- Top Sticky Header -->
-  <header class="sticky top-0 z-30 bg-slate-900/90 backdrop-blur-md border-b border-slate-800/80">
-    <div class="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
-      <!-- App Title -->
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0">
-          <!-- Mic Icon SVG -->
-          <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
-          </svg>
-        </div>
-        <div class="min-w-0">
-          <h1 class="text-sm sm:text-base font-bold text-slate-100 truncate leading-tight">Hotel Audit Coach</h1>
-          <p class="text-[11px] text-slate-400 leading-tight">5-min daily Reels practice</p>
-        </div>
-      </div>
-
-      <!-- Status, Streak & Settings -->
-      <div class="flex items-center gap-2 shrink-0">
-        <!-- Streak Pill -->
-        <div class="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-slate-800 border border-slate-700/80 text-xs font-semibold text-amber-300" title="Daily practice streak">
-          <span>🔥</span>
-          <span id="streak-count">0</span>
-        </div>
-
-        <!-- API Status Pill -->
-        <button id="api-status-pill" onclick="openSettings()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border text-[11px] font-medium transition active:scale-95 bg-slate-800 border-slate-700 text-slate-300">
-          <span id="api-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-          <span id="api-status-text" class="hidden sm:inline">Local Fallback</span>
-          <span id="api-status-text-short" class="sm:hidden">Local</span>
-        </button>
-
-        <!-- Settings Button -->
-        <button onclick="openSettings()" aria-label="Settings" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700/80 text-slate-300 transition active:scale-95">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-          </svg>
-        </button>
-      </div>
+<body>
+  <header>
+    <div class="brand">
+      <h1>Hotel Audit Coach</h1>
+      <p>5-min daily English for honest Reels</p>
     </div>
-
-    <!-- Main Tab Switcher -->
-    <div class="max-w-2xl mx-auto px-4 flex gap-2 pb-2.5">
-      <button id="tab-workout" onclick="switchTab('workout')" class="flex-1 py-2.5 px-3 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 bg-emerald-500/15 text-emerald-300 border border-emerald-500/40">
-        <span>Today's Workout</span>
-      </button>
-      <button id="tab-history" onclick="switchTab('history')" class="flex-1 py-2.5 px-3 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 bg-slate-800/70 text-slate-400 border border-slate-700/60 hover:text-slate-200">
-        <span>Learned History</span>
-        <span id="history-count-badge" class="px-1.5 py-0.5 text-[11px] rounded-full bg-slate-700 text-slate-200">0</span>
-      </button>
+    <div class="header-actions">
+      <div class="pill" id="streakBadge">Streak: 0d</div>
+      <button class="icon-btn" id="settingsBtn" title="API Settings" aria-label="Settings">&#9881;</button>
     </div>
   </header>
 
-  <!-- Main Content -->
-  <main class="flex-1 max-w-2xl w-full mx-auto px-4 py-5 pb-20">
+  <div id="statusBanner" class="status-banner"></div>
 
-    <!-- ==================== TAB 1: TODAY'S WORKOUT ==================== -->
-    <section id="view-workout" class="space-y-5">
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="workout">Today's Workout</button>
+    <button class="tab-btn" data-tab="history">Learned History</button>
+  </div>
 
-      <!-- Topic Banner + Generate New Workout -->
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div class="min-w-0">
-          <div class="flex items-center gap-2 flex-wrap">
-            <span class="text-[11px] uppercase tracking-wider font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full">Today's Audit Topic</span>
-            <span id="workout-source-badge" class="text-[11px] text-slate-400">Built-in pack</span>
-          </div>
-          <h2 id="workout-topic" class="text-base sm:text-lg font-bold text-slate-100 mt-1.5">Hidden Resort Fees</h2>
-          <p id="workout-pacing-tip" class="text-xs text-slate-400 mt-1 leading-relaxed">Pacing tip: Pause briefly right after your hook so viewers absorb the number.</p>
-        </div>
-        <button id="btn-generate-workout" onclick="generateDailyWorkout(true)" class="shrink-0 py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-semibold text-slate-200 transition active:scale-95 flex items-center justify-center gap-2">
-          <svg id="gen-spinner" class="hidden w-4 h-4 animate-spin text-emerald-400" fill="none" viewBox="0 0 24 24">
-            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
-          </svg>
-          <span>Generate New Workout</span>
-        </button>
+  <main id="workoutTab">
+    <section class="card">
+      <div class="step-label">Today's Topic <span class="badge" id="sourceBadge">Local Fallback</span></div>
+      <div class="topic-title" id="topicTitle">Loading...</div>
+      <p class="muted" id="topicGoal"></p>
+      <div class="btn-row">
+        <button class="btn btn-secondary" id="refreshBtn">New AI Workout (1 Call)</button>
+        <button class="btn btn-secondary" id="nextLocalBtn">Next Built-in Topic</button>
       </div>
-
-      <!-- Step Progress Pills -->
-      <div class="grid grid-cols-4 gap-2">
-        <button onclick="goToStep(1)" id="pill-step-1" class="step-pill py-2.5 px-1.5 rounded-xl border text-center transition">
-          <div class="text-[11px] font-bold">1. Listen</div>
-          <div class="text-[10px] opacity-75">Shadow</div>
-        </button>
-        <button onclick="goToStep(2)" id="pill-step-2" class="step-pill py-2.5 px-1.5 rounded-xl border text-center transition">
-          <div class="text-[11px] font-bold">2. Record</div>
-          <div class="text-[10px] opacity-75">1-Line Take</div>
-        </button>
-        <button onclick="goToStep(3)" id="pill-step-3" class="step-pill py-2.5 px-1.5 rounded-xl border text-center transition">
-          <div class="text-[11px] font-bold">3. Phrases</div>
-          <div class="text-[10px] opacity-75">2 New</div>
-        </button>
-        <button onclick="goToStep(4)" id="pill-step-4" class="step-pill py-2.5 px-1.5 rounded-xl border text-center transition">
-          <div class="text-[11px] font-bold">4. Run</div>
-          <div class="text-[10px] opacity-75">Full Take</div>
-        </button>
-      </div>
-
-      <!-- STEP 1: Listen & Shadow (~1 min) -->
-      <div id="step-panel-1" class="step-panel space-y-4">
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
-          <div>
-            <h3 class="text-base font-bold text-slate-100">Step 1: Listen & Shadow</h3>
-            <p class="text-xs text-slate-400 mt-0.5">No rush, unlimited replays. Tap Play, listen closely to rhythm, then repeat out loud.</p>
-          </div>
-          <div id="step1-lines-container" class="space-y-3"></div>
-          <div class="pt-2 flex justify-end">
-            <button onclick="goToStep(2)" class="w-full sm:w-auto py-3 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition active:scale-95">
-              Next: Record One-Line Take →
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- STEP 2: Record One-Line Take (~2 min) -->
-      <div id="step-panel-2" class="step-panel hidden space-y-4">
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
-          <div>
-            <h3 class="text-base font-bold text-slate-100">Step 2: Record One-Line Take</h3>
-            <p class="text-xs text-slate-400 mt-0.5">Pick one short line and record your real voice. Cut dead pauses by saying the line cleanly in one breath.</p>
-          </div>
-
-          <!-- Line Selector Pills -->
-          <div id="step2-selector" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
-
-          <!-- Active Line Card -->
-          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <span id="step2-line-label" class="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">Line 1 • Hook</span>
-              <button onclick="playSelectedStep2Line()" class="py-1.5 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 flex items-center gap-1.5 active:scale-95">
-                <svg class="w-3.5 h-3.5 text-emerald-400" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                <span>Hear Model</span>
-              </button>
-            </div>
-            <p id="step2-line-text" class="text-base sm:text-lg font-medium text-slate-100 leading-relaxed"></p>
-          </div>
-
-          <!-- Recorder Controls -->
-          <div class="bg-slate-950/50 border border-slate-800/80 rounded-2xl p-4 flex flex-col items-center gap-4">
-            <div class="flex items-center gap-4">
-              <button id="btn-rec-line" onclick="toggleRecording('line')" class="relative w-16 h-16 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center shadow-lg transition active:scale-95">
-                <span id="rec-ring-line" class="hidden absolute inset-0 rounded-full bg-rose-500/40 rec-pulse"></span>
-                <svg id="rec-icon-line" class="relative w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
-                </svg>
-              </button>
-            </div>
-            <p id="rec-status-line" class="text-xs text-slate-400 text-center">Tap the mic to record your take</p>
-
-            <!-- Playback + Analyze -->
-            <div id="line-playback-box" class="hidden w-full space-y-3 pt-2 border-t border-slate-800">
-              <audio id="audio-playback-line" controls class="w-full h-10 rounded-lg"></audio>
-              <button id="btn-analyze-line" onclick="analyzeRecording('line')" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition active:scale-95 flex items-center justify-center gap-2">
-                <svg id="analyze-spinner-line" class="hidden w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
-                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
-                </svg>
-                <span>Analyze My Speech</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Feedback Output -->
-          <div id="feedback-box-line" class="hidden bg-slate-950 border border-emerald-500/30 rounded-2xl p-4 space-y-3"></div>
-
-          <div class="pt-2 flex flex-col sm:flex-row gap-2 justify-between">
-            <button onclick="goToStep(1)" class="py-3 px-5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm transition">
-              ← Back
-            </button>
-            <button onclick="goToStep(3)" class="py-3 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition active:scale-95">
-              Next: Learn 2 Phrases →
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- STEP 3: Learn 2 Fresh Phrases (~1 min) -->
-      <div id="step-panel-3" class="step-panel hidden space-y-4">
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
-          <div>
-            <h3 class="text-base font-bold text-slate-100">Step 3: Learn 2 Fresh Phrases</h3>
-            <p class="text-xs text-slate-400 mt-0.5">Natural, high-retention phrases for honest Western hotel audits. Automatically saved to your Learned History.</p>
-          </div>
-          <div id="step3-phrases-container" class="space-y-3"></div>
-          <div class="pt-2 flex flex-col sm:flex-row gap-2 justify-between">
-            <button onclick="goToStep(2)" class="py-3 px-5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm transition">
-              ← Back
-            </button>
-            <button onclick="goToStep(4)" class="py-3 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition active:scale-95">
-              Next: Final Smooth Run →
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- STEP 4: Final Smooth Run (~1 min) -->
-      <div id="step-panel-4" class="step-panel hidden space-y-4">
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
-          <div>
-            <h3 class="text-base font-bold text-slate-100">Step 4: Final Smooth Run</h3>
-            <p class="text-xs text-slate-400 mt-0.5">Put all 3 lines together as one calm, clear Reel take (~25–35 seconds).</p>
-          </div>
-
-          <!-- Combined Script -->
-          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">Full Mini-Script</span>
-              <button onclick="playFullScript()" class="py-1.5 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 flex items-center gap-1.5 active:scale-95">
-                <svg class="w-3.5 h-3.5 text-emerald-400" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                <span>Play Full Script</span>
-              </button>
-            </div>
-            <div id="step4-full-script" class="text-sm sm:text-base text-slate-100 leading-relaxed space-y-2"></div>
-          </div>
-
-          <!-- Full Take Recorder -->
-          <div class="bg-slate-950/50 border border-slate-800/80 rounded-2xl p-4 flex flex-col items-center gap-4">
-            <button id="btn-rec-full" onclick="toggleRecording('full')" class="relative w-16 h-16 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center shadow-lg transition active:scale-95">
-              <span id="rec-ring-full" class="hidden absolute inset-0 rounded-full bg-rose-500/40 rec-pulse"></span>
-              <svg id="rec-icon-full" class="relative w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
-              </svg>
-            </button>
-            <p id="rec-status-full" class="text-xs text-slate-400 text-center">Tap the mic to record your full smooth run</p>
-
-            <div id="full-playback-box" class="hidden w-full space-y-3 pt-2 border-t border-slate-800">
-              <audio id="audio-playback-full" controls class="w-full h-10 rounded-lg"></audio>
-              <button id="btn-analyze-full" onclick="analyzeRecording('full')" class="w-full py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-emerald-500/40 text-emerald-300 text-sm font-semibold transition active:scale-95 flex items-center justify-center gap-2">
-                <svg id="analyze-spinner-full" class="hidden w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
-                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
-                </svg>
-                <span>Analyze Full Run (Optional)</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Feedback Output -->
-          <div id="feedback-box-full" class="hidden bg-slate-950 border border-emerald-500/30 rounded-2xl p-4 space-y-3"></div>
-
-          <div class="pt-2 flex flex-col sm:flex-row gap-2 justify-between">
-            <button onclick="goToStep(3)" class="py-3 px-5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm transition">
-              ← Back
-            </button>
-            <button id="btn-complete-day" onclick="completeTodaysWorkout()" class="py-3.5 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition active:scale-95 shadow-lg shadow-emerald-950/50">
-              Complete Today's Workout ✓
-            </button>
-          </div>
-        </div>
-      </div>
-
     </section>
 
-    <!-- ==================== TAB 2: LEARNED HISTORY ==================== -->
-    <section id="view-history" class="hidden space-y-4">
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <div>
-            <h2 class="text-base font-bold text-slate-100">Learned Phrases Library</h2>
-            <p class="text-xs text-slate-400">Reuse these honest audit phrases in future Facebook Reels.</p>
-          </div>
-        </div>
-        <!-- Search -->
-        <div class="relative">
-          <svg class="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z" />
-          </svg>
-          <input id="history-search" oninput="renderHistory()" type="text" placeholder="Search saved phrases..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
-        </div>
-      </div>
-
-      <div id="history-list" class="space-y-3"></div>
+    <section class="card">
+      <div class="step-label">Step 1 &bull; Listen &amp; Shadow (~1 min)</div>
+      <p class="muted">Tap Listen as many times as you need. No countdown timers.</p>
+      <div id="linesContainer"></div>
     </section>
 
+    <section class="card">
+      <div class="step-label">Step 2 &bull; Record &amp; Raw Audio Analysis (~2 min)</div>
+      <p class="muted">Record one short line or your full 3-line run. Your actual audio is sent to Gemini for pause, pacing, and pronunciation feedback.</p>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="recBtn">Start Recording</button>
+        <button class="btn btn-danger hidden" id="stopBtn"><span class="rec-dot"></span> Stop Recording</button>
+        <button class="btn btn-success hidden" id="analyzeBtn">Analyze My Speech (1 Call)</button>
+      </div>
+      <audio id="playbackAudio" controls class="hidden"></audio>
+      <div id="analysisStatus" class="muted" style="margin-top:8px;"></div>
+      <div id="feedbackBox" class="feedback-box hidden"></div>
+    </section>
+
+    <section class="card">
+      <div class="step-label">Step 3 &bull; 2 Useful Reviewer Phrases (~1 min)</div>
+      <div id="phrasesContainer"></div>
+    </section>
+
+    <section class="card">
+      <div class="step-label">Step 4 &bull; Save Today's 5-Min Practice</div>
+      <p class="muted">Mark today complete to save your streak and store these phrases in Learned History.</p>
+      <div class="btn-row">
+        <button class="btn btn-success" id="completeBtn">Complete Today's Workout</button>
+      </div>
+    </section>
   </main>
 
-  <!-- ==================== SETTINGS MODAL ==================== -->
-  <div id="settings-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-md p-5 space-y-4 shadow-2xl">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-slate-100">API & Voice Settings</h3>
-        <button onclick="closeSettings()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-slate-800">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-      </div>
+  <main id="historyTab" class="hidden">
+    <section class="card">
+      <div class="step-label">Learned Phrases &amp; Saved Lines</div>
+      <input type="text" class="search-input" id="historySearch" placeholder="Search phrases or topics..." />
+      <div id="historyList"></div>
+    </section>
+  </main>
 
-      <div class="space-y-2">
-        <label for="api-key-input" class="block text-xs font-semibold text-slate-300">Google AI Studio Gemini API Key</label>
-        <input id="api-key-input" type="password" placeholder="AIza..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
-        <p class="text-[11px] text-slate-400 leading-relaxed">
-          Stored only in your browser (<code class="text-slate-300">localStorage</code>). Used for 1 batch workout call/day, cached natural TTS voice, and raw audio analysis. If missing or over quota, the app automatically falls back to local browser speech.
-        </p>
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <h2>Google AI Studio Settings</h2>
+      <div class="field">
+        <label for="apiKeyInput">Gemini API Key (saved only in your browser localStorage)</label>
+        <input type="password" id="apiKeyInput" placeholder="AIza..." />
       </div>
-
-      <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 text-[11px] text-slate-400 space-y-1">
-        <div><span class="text-slate-200 font-semibold">Audio Cache:</span> <span id="cache-stats-text">0 clips cached</span></div>
-        <div><span class="text-slate-200 font-semibold">Models:</span> <span class="text-emerald-400">gemini-2.5-flash</span> (text & audio) + <span class="text-emerald-400">gemini-2.5-flash-preview-tts</span></div>
+      <div class="field">
+        <label for="modelInput">Gemini Model (raw audio + text)</label>
+        <select id="modelInput">
+          <option value="gemini-2.5-flash">gemini-2.5-flash (Recommended)</option>
+          <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+          <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
+        </select>
       </div>
-
-      <div class="flex gap-2 pt-1">
-        <button onclick="clearApiKey()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-rose-300 border border-slate-700">
-          Clear Key
-        </button>
-        <button onclick="clearAudioCache()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 border border-slate-700">
-          Clear Cache
-        </button>
-        <button onclick="saveApiKey()" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-sm font-semibold text-white">
-          Save Key
-        </button>
+      <div class="field">
+        <label for="voiceRate">Browser Fallback Voice Speed</label>
+        <input type="range" id="voiceRate" min="0.7" max="1.15" step="0.05" value="0.92" />
       </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="saveSettingsBtn">Save Settings</button>
+        <button class="btn btn-secondary" id="testKeyBtn">Test Key</button>
+        <button class="btn btn-secondary" id="closeSettingsBtn">Close</button>
+      </div>
+      <div id="keyTestResult" class="muted" style="margin-top:8px;"></div>
     </div>
   </div>
 
   <script>
-    // ==================== CONSTANTS & STORAGE KEYS ====================
-    const STORAGE = {
-      API_KEY: 'ha_gemini_api_key',
-      STREAK: 'ha_streak_data',         // { count: number, lastDate: 'YYYY-MM-DD' }
-      WORKOUT_PREFIX: 'ha_workout_',    // + YYYY-MM-DD
-      HISTORY: 'ha_learned_phrases',    // Array of phrases
-      AUDIO_CACHE: 'ha_tts_cache_v1',   // { [textHash]: { mime, b64 } }
-      FALLBACK_INDEX: 'ha_builtin_idx'
-    };
-
-    const GEMINI_TEXT_MODEL = 'gemini-2.5-flash';
-    const GEMINI_TTS_MODEL = 'gemini-2.5-flash-preview-tts';
-
-    // Pre-loaded honest hotel audit workouts so the app works immediately without an API key
-    const BUILTIN_WORKOUTS = [
+    const DEFAULT_SESSIONS = [
       {
-        topic: 'Hidden Resort Fees',
-        pacingTip: 'Take a tiny breath right after the dollar amount so the viewer feels the surprise.',
+        topic: "Hidden Resort Fee Audit",
+        goal: "Practice crisp stops after numbers and clear pronunciation of 'mandatory'.",
         lines: [
-          { role: 'Hook', text: 'This cheap hotel adds a hidden fee every night.' },
-          { role: 'Proof / Reality Check', text: 'I checked guest reviews, and many people missed the forty dollar resort fee.' },
-          { role: 'Honest Verdict', text: 'I have not stayed here, so check the final total before you book.' }
+          { tag: "Hook (0-3s)", text: "This hotel looks cheap until you check the final bill.", tip: "Pause slightly after 'cheap' to build tension." },
+          { tag: "Proof", text: "I read two hundred guest reviews. The mandatory daily fee surprised almost everyone.", tip: "Stress MAN-da-to-ry cleanly." },
+          { tag: "Honest Verdict", text: "I have not stayed here myself, so treat this as a pre-booking check.", tip: "Keep your tone calm and honest." }
         ],
         phrases: [
-          {
-            phrase: "Here's the catch",
-            meaning: 'Introduces the hidden downside right after a good-looking price.',
-            example: "The room looks cheap online, and here's the catch: parking costs extra.",
-            phonetic: "HEERZ thuh KACH"
-          },
-          {
-            phrase: 'Add up fast',
-            meaning: 'Small daily fees quickly become a large total.',
-            example: 'Daily resort fees and taxes add up fast on a five-night trip.',
-            phonetic: 'ad up FAST'
-          }
+          { phrase: "Here is the catch.", meaning: "Introduces the hidden downside after a good offer.", example: "Free breakfast sounds great. Here is the catch: it only covers toast." },
+          { phrase: "Treat this as a pre-booking check.", meaning: "Honest disclaimer when reviewing via research data.", example: "Treat this as a pre-booking check before you pay." }
         ]
       },
       {
-        topic: 'Thin Walls & Street Noise',
-        pacingTip: 'Slow down slightly on the last two words of your warning so it lands clearly.',
+        topic: "Noise & Thin Walls Check",
+        goal: "Keep short sentences flowing with fewer long pauses.",
         lines: [
-          { role: 'Hook', text: 'Pretty rooms do not mean a quiet night.' },
-          { role: 'Proof / Reality Check', text: 'Recent guests say you can hear hallway doors and street noise all night.' },
-          { role: 'Honest Verdict', text: 'If you are a light sleeper, ask for a high floor or skip this spot.' }
+          { tag: "Hook (0-3s)", text: "Light sleepers should check this before booking a city room.", tip: "Speak 'Light sleepers' clearly right away." },
+          { tag: "Proof", text: "Three-star reviews keep mentioning thin walls and late street noise.", tip: "Say 'thin walls' clearly without rushing." },
+          { tag: "Honest Verdict", text: "Skip this if you need quiet nights. Solo travelers on a budget might still like it.", tip: "Brief pause after 'nights'." }
         ],
         phrases: [
-          {
-            phrase: 'Light sleeper',
-            meaning: 'Someone who wakes up easily from small noises.',
-            example: 'Skip this downtown hotel if you are a light sleeper.',
-            phonetic: 'LYT SLEE-per'
-          },
-          {
-            phrase: 'Paper-thin walls',
-            meaning: 'Walls that block almost no sound between rooms.',
-            example: 'Three-star reviews keep mentioning paper-thin walls.',
-            phonetic: 'PAY-per thin WAWLZ'
-          }
+          { phrase: "Skip this if you are a light sleeper.", meaning: "Quick filter telling viewers who should avoid the hotel.", example: "Skip this if you are a light sleeper near the elevator." },
+          { phrase: "It keeps coming up in reviews.", meaning: "Shows a complaint is a real pattern, not one bad guest.", example: "Slow Wi-Fi keeps coming up in recent reviews." }
         ]
       },
       {
-        topic: 'Beach Walk Distance',
-        pacingTip: 'Keep your hook punchy—no "hello guys" or intro filler.',
+        topic: "Beachfront Distance Reality",
+        goal: "Practice clear pacing on contrast words like 'actually' and 'walk'.",
         lines: [
-          { role: 'Hook', text: 'Beachfront does not always mean a short walk.' },
-          { role: 'Proof / Reality Check', text: 'On the map, the real beach entrance is a twelve minute walk past a busy road.' },
-          { role: 'Honest Verdict', text: 'Fine for solo travelers, but tough with kids and beach bags.' }
+          { tag: "Hook (0-3s)", text: "The listing says beachfront, so I checked the real map.", tip: "Drop your voice slightly on 'real map'." },
+          { tag: "Proof", text: "It is actually a twelve-minute walk across a busy main road.", tip: "Pronounce 'actually' as AK-chu-uh-lee." },
+          { tag: "Honest Verdict", text: "Good value for young couples. Tougher if you carry kids and beach gear.", tip: "Short pause between the two sentences." }
         ],
         phrases: [
-          {
-            phrase: 'Looks closer on the map',
-            meaning: 'The real walking route is longer or harder than the listing photo suggests.',
-            example: 'The station looks closer on the map, but it is a steep uphill walk.',
-            phonetic: 'looks KLOH-ser on thuh MAP'
-          },
-          {
-            phrase: 'Deal breaker',
-            meaning: 'One problem big enough to stop someone from booking.',
-            example: 'No elevator could be a deal breaker for older travelers.',
-            phonetic: 'DEEL BRAY-ker'
-          }
+          { phrase: "On paper, it looks great.", meaning: "The ad sounds perfect before checking reality.", example: "On paper, it looks great, but parking costs extra." },
+          { phrase: "Check the map before you click book.", meaning: "Practical advice that triggers saves and shares.", example: "Always check the map before you click book." }
         ]
       },
       {
-        topic: 'Breakfast Trap',
-        pacingTip: 'Cut any pause between "free" and "breakfast" so the phrase sounds natural.',
+        topic: "Breakfast & Elevator Trap",
+        goal: "Reduce filler words and connect short phrases smoothly.",
         lines: [
-          { role: 'Hook', text: 'Do not pay extra for this hotel breakfast.' },
-          { role: 'Proof / Reality Check', text: 'Reviews say the buffet is mostly cold toast, and better cafes sit two minutes away.' },
-          { role: 'Honest Verdict', text: 'Book the room only, and save your money for local food.' }
+          { tag: "Hook (0-3s)", text: "Two small problems ruined many stays at this four-star hotel.", tip: "Pause for half a second after 'problems'." },
+          { tag: "Proof", text: "Guests waited ten minutes for one slow elevator every morning.", tip: "Emphasize 'ten minutes'." },
+          { tag: "Honest Verdict", text: "Check live prices in my bio if you still want to compare dates.", tip: "Friendly, no-pressure ending." }
         ],
         phrases: [
-          {
-            phrase: 'Not worth the upgrade',
-            meaning: 'Paying extra money does not give enough extra value.',
-            example: 'The sea view costs eighty dollars more, and it is not worth the upgrade.',
-            phonetic: 'not wurth thuh UP-grayd'
-          },
-          {
-            phrase: 'Save your money',
-            meaning: 'Direct, honest advice that builds viewer trust.',
-            example: 'Save your money and skip the mini-bar inside the room.',
-            phonetic: 'SAYV yer MUH-nee'
-          }
-        ]
-      },
-      {
-        topic: 'Slow Elevators & Check-In',
-        pacingTip: 'Stress the action words like "wait," "crowded," and "peak."',
-        lines: [
-          { role: 'Hook', text: 'A great lobby can hide a ten minute elevator wait.' },
-          { role: 'Proof / Reality Check', text: 'Many guests say only two elevators serve over twenty floors during checkout.' },
-          { role: 'Honest Verdict', text: 'Leave your room early on travel day so you never miss a flight.' }
-        ],
-        phrases: [
-          {
-            phrase: 'Peak hours',
-            meaning: 'The busiest times of the day, like check-in or morning checkout.',
-            example: 'The lobby desk gets very slow during peak hours.',
-            phonetic: 'PEEK OW-erz'
-          },
-          {
-            phrase: 'Treat this as a heads-up',
-            meaning: 'Friendly way to show you are giving an honest pre-booking audit.',
-            example: 'I audited the reviews, so treat this as a heads-up before booking.',
-            phonetic: 'TREET this az uh HEDZ-up'
-          }
+          { phrase: "A common dealbreaker is...", meaning: "Highlights the single flaw that stops bookings.", example: "A common dealbreaker here is the tiny bathroom." },
+          { phrase: "If you still want to check dates...", meaning: "Honest, low-pressure affiliate bridge.", example: "If you still want to check dates, the link is in my bio." }
         ]
       }
     ];
 
-    // ==================== APP STATE ====================
-    let currentTab = 'workout';
-    let currentStep = 1;
-    let currentWorkout = null;
-    let selectedLineIdx = 0;
-    let customPracticePhrase = null; // Used when jumping from Learned History "Practice Now"
+    const KEYS = {
+      apiKey: "hotel_coach_api_key",
+      model: "hotel_coach_model",
+      rate: "hotel_coach_voice_rate",
+      session: "hotel_coach_today_session",
+      streak: "hotel_coach_streak",
+      lastDone: "hotel_coach_last_done",
+      history: "hotel_coach_history",
+      localIdx: "hotel_coach_local_idx"
+    };
 
-    // Audio playback & cache
-    let memoryAudioCache = {};
-    let currentPlayingAudio = null;
+    const $ = (id) => document.getElementById(id);
 
-    // Recording state
+    let currentSession = null;
     let mediaRecorder = null;
-    let recordingTarget = null; // 'line' | 'full'
-    let recordedChunks = [];
-    let recordedBlobs = { line: null, full: null };
-    let recordedBase64 = { line: null, full: null };
-    let recordedMime = { line: 'audio/webm', full: 'audio/webm' };
+    let audioChunks = [];
+    let lastAudioBlob = null;
+    let lastAudioMime = "audio/webm";
 
-    // ==================== INITIALIZATION ====================
-    window.addEventListener('DOMContentLoaded', () => {
-      loadAudioCacheFromStorage();
-      updateApiStatusUI();
-      updateStreakUI();
-      loadOrInitTodaysWorkout();
-      renderHistory();
-      goToStep(1);
-    });
+    function todayKey() {
+      return new Date().toISOString().slice(0, 10);
+    }
 
-    function getTodayKey() {
-      const d = new Date();
-      return d.toISOString().slice(0, 10);
+    function showBanner(msg, isError = false) {
+      const b = $("statusBanner");
+      b.textContent = msg;
+      b.className = "status-banner show" + (isError ? " error" : "");
+    }
+
+    function hideBanner() {
+      $("statusBanner").className = "status-banner";
     }
 
     function getApiKey() {
-      return (localStorage.getItem(STORAGE.API_KEY) || '').trim();
+      return (localStorage.getItem(KEYS.apiKey) || "").trim();
     }
 
-    // ==================== TOAST NOTIFICATIONS ====================
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toast-container');
-      const el = document.createElement('div');
-      const colors = {
-        info: 'bg-slate-800 border-slate-700 text-slate-100',
-        success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
-        warn: 'bg-amber-950/95 border-amber-500/50 text-amber-200',
-        error: 'bg-rose-950/95 border-rose-500/50 text-rose-200'
-      };
-      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl border shadow-lg text-xs font-medium text-center transition-opacity duration-300 ${colors[type] || colors.info}`;
-      el.textContent = message;
-      container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        setTimeout(() => el.remove(), 300);
-      }, 3200);
+    function getModel() {
+      return localStorage.getItem(KEYS.model) || "gemini-2.5-flash";
     }
 
-    // ==================== SETTINGS MODAL ====================
-    function openSettings() {
-      document.getElementById('api-key-input').value = getApiKey();
-      const count = Object.keys(memoryAudioCache).length;
-      document.getElementById('cache-stats-text').textContent = `${count} clip${count === 1 ? '' : 's'} cached`;
-      document.getElementById('settings-modal').classList.remove('hidden');
+    function getVoiceRate() {
+      return parseFloat(localStorage.getItem(KEYS.rate) || "0.92");
     }
 
-    function closeSettings() {
-      document.getElementById('settings-modal').classList.add('hidden');
-    }
-
-    function saveApiKey() {
-      const key = document.getElementById('api-key-input').value.trim();
-      if (key) {
-        localStorage.setItem(STORAGE.API_KEY, key);
-        showToast('Gemini API key saved locally.', 'success');
-      } else {
-        localStorage.removeItem(STORAGE.API_KEY);
-        showToast('Key removed. Using local fallback mode.', 'warn');
-      }
-      updateApiStatusUI();
-      closeSettings();
-    }
-
-    function clearApiKey() {
-      localStorage.removeItem(STORAGE.API_KEY);
-      document.getElementById('api-key-input').value = '';
-      updateApiStatusUI();
-      showToast('API key cleared. Switched to Local Fallback.', 'warn');
-    }
-
-    function clearAudioCache() {
-      memoryAudioCache = {};
-      localStorage.removeItem(STORAGE.AUDIO_CACHE);
-      document.getElementById('cache-stats-text').textContent = '0 clips cached';
-      showToast('Cached audio clips cleared.', 'info');
-    }
-
-    function updateApiStatusUI(forcedFallback = false) {
-      const hasKey = !!getApiKey();
-      const online = navigator.onLine;
-      const dot = document.getElementById('api-status-dot');
-      const text = document.getElementById('api-status-text');
-      const textShort = document.getElementById('api-status-text-short');
-      const pill = document.getElementById('api-status-pill');
-
-      if (hasKey && online && !forcedFallback) {
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-        text.textContent = 'API Ready';
-        textShort.textContent = 'API';
-        pill.className = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border text-[11px] font-medium transition active:scale-95 bg-emerald-500/10 border-emerald-500/30 text-emerald-300';
-      } else {
-        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
-        text.textContent = 'Local Fallback';
-        textShort.textContent = 'Local';
-        pill.className = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border text-[11px] font-medium transition active:scale-95 bg-slate-800 border-slate-700 text-amber-300';
-      }
-    }
-
-    // ==================== NAVIGATION ====================
-    function switchTab(tab) {
-      currentTab = tab;
-      const wView = document.getElementById('view-workout');
-      const hView = document.getElementById('view-history');
-      const wTab = document.getElementById('tab-workout');
-      const hTab = document.getElementById('tab-history');
-
-      if (tab === 'workout') {
-        wView.classList.remove('hidden');
-        hView.classList.add('hidden');
-        wTab.className = 'flex-1 py-2.5 px-3 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 bg-emerald-500/15 text-emerald-300 border border-emerald-500/40';
-        hTab.className = 'flex-1 py-2.5 px-3 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 bg-slate-800/70 text-slate-400 border border-slate-700/60 hover:text-slate-200';
-      } else {
-        wView.classList.add('hidden');
-        hView.classList.remove('hidden');
-        hTab.className = 'flex-1 py-2.5 px-3 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 bg-emerald-500/15 text-emerald-300 border border-emerald-500/40';
-        wTab.className = 'flex-1 py-2.5 px-3 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 bg-slate-800/70 text-slate-400 border border-slate-700/60 hover:text-slate-200';
-        renderHistory();
-      }
-    }
-
-    function goToStep(step) {
-      currentStep = step;
-      for (let i = 1; i <= 4; i++) {
-        const panel = document.getElementById(`step-panel-${i}`);
-        const pill = document.getElementById(`pill-step-${i}`);
-        if (i === step) {
-          panel.classList.remove('hidden');
-          pill.className = 'step-pill py-2.5 px-1.5 rounded-xl border text-center transition bg-emerald-500/15 border-emerald-500/50 text-emerald-300';
-        } else {
-          panel.classList.add('hidden');
-          pill.className = 'step-pill py-2.5 px-1.5 rounded-xl border text-center transition bg-slate-900 border-slate-800 text-slate-400 hover:border-slate-700 hover:text-slate-200';
-        }
-      }
-      if (step === 2) renderStep2();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    // ==================== STREAK ====================
-    function getStreakData() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE.STREAK)) || { count: 0, lastDate: null };
-      } catch {
-        return { count: 0, lastDate: null };
-      }
-    }
-
-    function updateStreakUI() {
-      const data = getStreakData();
-      document.getElementById('streak-count').textContent = data.count;
-      const btn = document.getElementById('btn-complete-day');
-      if (btn) {
-        if (data.lastDate === getTodayKey()) {
-          btn.textContent = "Today's Workout Completed ✓";
-          btn.className = 'py-3.5 px-6 rounded-xl bg-emerald-900/60 border border-emerald-500/40 text-emerald-300 font-bold text-sm transition';
-        } else {
-          btn.textContent = "Complete Today's Workout ✓";
-          btn.className = 'py-3.5 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition active:scale-95 shadow-lg shadow-emerald-950/50';
-        }
-      }
-    }
-
-    function completeTodaysWorkout() {
-      const today = getTodayKey();
-      const data = getStreakData();
-      if (data.lastDate === today) {
-        showToast('Already completed today! Great consistency.', 'info');
+    function speakText(text) {
+      if (!("speechSynthesis" in window)) {
+        showBanner("Browser speech playback is not supported on this device.", true);
         return;
       }
-      const yesterday = new Date();
-      yesterday.setDate(yesterday.getDate() - 1);
-      const yKey = yesterday.toISOString().slice(0, 10);
-
-      const newCount = data.lastDate === yKey ? data.count + 1 : 1;
-      localStorage.setItem(STORAGE.STREAK, JSON.stringify({ count: newCount, lastDate: today }));
-      updateStreakUI();
-      showToast(`Day complete! Streak is now ${newCount} 🔥`, 'success');
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-US";
+      u.rate = getVoiceRate();
+      u.pitch = 1;
+      window.speechSynthesis.speak(u);
     }
 
-    // ==================== WORKOUT LOADING & BATCH GENERATION ====================
-    function loadOrInitTodaysWorkout() {
-      const cached = localStorage.getItem(STORAGE.WORKOUT_PREFIX + getTodayKey());
-      if (cached) {
-        try {
-          currentWorkout = JSON.parse(cached);
-          renderWorkout();
+    function loadStreak() {
+      const s = parseInt(localStorage.getItem(KEYS.streak) || "0", 10);
+      $("streakBadge").textContent = `Streak: ${s}d`;
+    }
+
+    function loadSession() {
+      try {
+        const cached = JSON.parse(localStorage.getItem(KEYS.session) || "null");
+        if (cached && cached.date === todayKey() && cached.data) {
+          currentSession = cached.data;
+          renderSession(currentSession, cached.source || "Local Fallback");
           return;
-        } catch { /* fall through */ }
-      }
-      // Load built-in immediately so UI is never blank
-      const idx = parseInt(localStorage.getItem(STORAGE.FALLBACK_INDEX) || '0', 10) % BUILTIN_WORKOUTS.length;
-      currentWorkout = { ...BUILTIN_WORKOUTS[idx], source: 'Built-in pack' };
-      renderWorkout();
-      // Auto-save today's 2 phrases to history for convenience
-      saveDailyPhrasesToHistory(currentWorkout.phrases, false);
+        }
+      } catch (_) {}
+      const idx = parseInt(localStorage.getItem(KEYS.localIdx) || "0", 10) % DEFAULT_SESSIONS.length;
+      currentSession = DEFAULT_SESSIONS[idx];
+      saveTodaySession(currentSession, "Local Fallback");
+      renderSession(currentSession, "Local Fallback");
     }
 
-    async function generateDailyWorkout(forceNew = false) {
+    function saveTodaySession(data, source) {
+      localStorage.setItem(KEYS.session, JSON.stringify({
+        date: todayKey(),
+        source,
+        data
+      }));
+    }
+
+    function renderSession(session, sourceLabel) {
+      $("sourceBadge").textContent = sourceLabel;
+      $("topicTitle").textContent = session.topic;
+      $("topicGoal").textContent = session.goal;
+
+      const linesEl = $("linesContainer");
+      linesEl.innerHTML = "";
+      (session.lines || []).forEach((line) => {
+        const box = document.createElement("div");
+        box.className = "line-box";
+        box.innerHTML = `
+          <div class="line-tag">${escapeHtml(line.tag)}</div>
+          <div class="line-text">${escapeHtml(line.text)}</div>
+          <div class="btn-row">
+            <button class="btn btn-primary" type="button">Listen &amp; Replay</button>
+          </div>
+          <div class="tip-text">${escapeHtml(line.tip || "")}</div>
+        `;
+        box.querySelector("button").addEventListener("click", () => speakText(line.text));
+        linesEl.appendChild(box);
+      });
+
+      const phrasesEl = $("phrasesContainer");
+      phrasesEl.innerHTML = "";
+      (session.phrases || []).forEach((p) => {
+        const card = document.createElement("div");
+        card.className = "phrase-card";
+        card.innerHTML = `
+          <div class="phrase-head">${escapeHtml(p.phrase)}</div>
+          <div class="phrase-sub">${escapeHtml(p.meaning)}</div>
+          <div class="tip-text">Example: "${escapeHtml(p.example)}"</div>
+          <div class="btn-row">
+            <button class="btn btn-secondary" type="button">Hear Phrase</button>
+          </div>
+        `;
+        card.querySelector("button").addEventListener("click", () => speakText(`${p.phrase}. ${p.example}`));
+        phrasesEl.appendChild(card);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    async function callGemini(parts, expectJson = false) {
       const key = getApiKey();
-      const btn = document.getElementById('btn-generate-workout');
-      const spinner = document.getElementById('gen-spinner');
-
-      if (!key || !navigator.onLine) {
-        // Cycle built-in workouts seamlessly
-        let idx = parseInt(localStorage.getItem(STORAGE.FALLBACK_INDEX) || '0', 10);
-        idx = (idx + 1) % BUILTIN_WORKOUTS.length;
-        localStorage.setItem(STORAGE.FALLBACK_INDEX, String(idx));
-        currentWorkout = { ...BUILTIN_WORKOUTS[idx], source: 'Built-in pack' };
-        localStorage.setItem(STORAGE.WORKOUT_PREFIX + getTodayKey(), JSON.stringify(currentWorkout));
-        customPracticePhrase = null;
-        selectedLineIdx = 0;
-        renderWorkout();
-        saveDailyPhrasesToHistory(currentWorkout.phrases, false);
-        showToast('No API key / offline — loaded next built-in workout.', 'warn');
-        updateApiStatusUI(true);
-        return;
+      if (!key) throw new Error("No API key saved. Tap the gear icon to add your Google AI Studio key.");
+      const model = getModel();
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+      const body = { contents: [{ parts }] };
+      if (expectJson) {
+        body.generationConfig = { responseMimeType: "application/json" };
       }
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+      if (!res.ok) {
+        const errText = await res.text().catch(() => "");
+        throw new Error(`HTTP ${res.status}: ${errText.slice(0, 180) || res.statusText}`);
+      }
+      const json = await res.json();
+      const text = json?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      if (!text) throw new Error("Empty response from Gemini API.");
+      return text;
+    }
 
+    async function generateAIWorkout() {
+      hideBanner();
+      const btn = $("refreshBtn");
       btn.disabled = true;
-      spinner.classList.remove('hidden');
-
-      const prompt = `Create ONE short daily English speaking workout for a non-native speaker who runs an honest Western-audience Facebook Reels hotel review channel (no in-person stays; data/review-audit style).
-Return ONLY valid JSON with this exact shape:
-{
-  "topic": "Short 2-4 word hotel audit topic",
-  "pacingTip": "One short, friendly pacing tip under 18 words",
-  "lines": [
-    { "role": "Hook", "text": "Short punchy sentence under 14 words, easy to pronounce" },
-    { "role": "Proof / Reality Check", "text": "Short punchy sentence under 16 words, easy to pronounce" },
-    { "role": "Honest Verdict", "text": "Short honest caveat sentence under 16 words, easy to pronounce" }
-  ],
-  "phrases": [
-    { "phrase": "2-5 word natural phrase", "meaning": "Short simple meaning", "example": "One short hotel review example", "phonetic": "SIMPLE stressed syllable guide" },
-    { "phrase": "2-5 word natural phrase", "meaning": "Short simple meaning", "example": "One short hotel review example", "phonetic": "SIMPLE stressed syllable guide" }
-  ]
-}
-Keep words very simple and natural for spoken English. Avoid complicated vocabulary.`;
-
+      btn.textContent = "Generating...";
       try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_TEXT_MODEL}:generateContent?key=${encodeURIComponent(key)}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: { responseMimeType: 'application/json', temperature: 0.9 }
-          })
-        });
-
-        if (!res.ok) throw new Error(`API ${res.status}`);
-        const data = await res.json();
-        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-        const parsed = JSON.parse(rawText);
-
-        if (!parsed.lines || parsed.lines.length < 3 || !parsed.phrases || parsed.phrases.length < 2) {
-          throw new Error('Incomplete JSON');
-        }
-
-        currentWorkout = { ...parsed, source: 'Gemini AI' };
-        localStorage.setItem(STORAGE.WORKOUT_PREFIX + getTodayKey(), JSON.stringify(currentWorkout));
-        customPracticePhrase = null;
-        selectedLineIdx = 0;
-        renderWorkout();
-        saveDailyPhrasesToHistory(currentWorkout.phrases, false);
-        updateApiStatusUI(false);
-        showToast('Fresh daily workout ready (1 API call used).', 'success');
+        const prompt = [
+          "Create ONE 5-minute daily English speaking workout for a non-native creator making honest Facebook Reels hotel pre-booking audits for Western viewers (without staying at the hotel).",
+          "Use very short, clear sentences easy to pronounce. Keep the focus on pacing, cutting pauses, and natural honesty.",
+          "Return ONLY valid JSON matching this schema:",
+          `{"topic":"string","goal":"string","lines":[{"tag":"Hook (0-3s)","text":"string","tip":"string"},{"tag":"Proof","text":"string","tip":"string"},{"tag":"Honest Verdict","text":"string","tip":"string"}],"phrases":[{"phrase":"string","meaning":"string","example":"string"},{"phrase":"string","meaning":"string","example":"string"}]}`
+        ].join("\n");
+        const raw = await callGemini([{ text: prompt }], true);
+        const parsed = JSON.parse(raw.replace(/```json|```/g, "").trim());
+        if (!parsed.topic || !Array.isArray(parsed.lines)) throw new Error("Invalid workout JSON format.");
+        currentSession = parsed;
+        saveTodaySession(parsed, "Gemini AI");
+        renderSession(parsed, "Gemini AI");
+        showBanner("Fresh AI workout generated and cached locally for today.");
       } catch (err) {
-        console.warn('Batch generation fallback:', err);
-        let idx = parseInt(localStorage.getItem(STORAGE.FALLBACK_INDEX) || '0', 10);
-        idx = (idx + 1) % BUILTIN_WORKOUTS.length;
-        localStorage.setItem(STORAGE.FALLBACK_INDEX, String(idx));
-        currentWorkout = { ...BUILTIN_WORKOUTS[idx], source: 'Built-in fallback' };
-        renderWorkout();
-        saveDailyPhrasesToHistory(currentWorkout.phrases, false);
-        updateApiStatusUI(true);
-        showToast('API limit/error — switched to built-in workout.', 'warn');
+        showBanner(`Using local fallback (${err.message}).`, true);
       } finally {
         btn.disabled = false;
-        spinner.classList.add('hidden');
+        btn.textContent = "New AI Workout (1 Call)";
       }
     }
 
-    function renderWorkout() {
-      if (!currentWorkout) return;
-      document.getElementById('workout-topic').textContent = currentWorkout.topic;
-      document.getElementById('workout-pacing-tip').textContent = `Pacing tip: ${currentWorkout.pacingTip}`;
-      document.getElementById('workout-source-badge').textContent = currentWorkout.source || 'Built-in pack';
-
-      // Step 1 Lines
-      const s1 = document.getElementById('step1-lines-container');
-      s1.innerHTML = '';
-      currentWorkout.lines.forEach((line, i) => {
-        const card = document.createElement('div');
-        card.className = 'bg-slate-950/70 border border-slate-800 rounded-xl p-4 space-y-2.5';
-        card.innerHTML = `
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">Line ${i + 1} • ${escapeHtml(line.role)}</span>
-            <button onclick="speakText(${JSON.stringify(line.text)}, this)" class="py-1.5 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 flex items-center gap-1.5 active:scale-95">
-              <svg class="w-3.5 h-3.5 text-emerald-400" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-              <span>Play</span>
-            </button>
-          </div>
-          <p class="text-base text-slate-100 leading-relaxed">${escapeHtml(line.text)}</p>
-        `;
-        s1.appendChild(card);
-      });
-
-      // Step 2
-      renderStep2();
-
-      // Step 3 Phrases
-      const s3 = document.getElementById('step3-phrases-container');
-      s3.innerHTML = '';
-      const savedSet = new Set(getHistory().map(p => p.phrase.toLowerCase()));
-      currentWorkout.phrases.forEach((p) => {
-        const isSaved = savedSet.has(p.phrase.toLowerCase());
-        const card = document.createElement('div');
-        card.className = 'bg-slate-950/70 border border-slate-800 rounded-xl p-4 space-y-2.5';
-        card.innerHTML = `
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <h4 class="text-base font-bold text-emerald-300">${escapeHtml(p.phrase)}</h4>
-              <p class="text-[11px] text-amber-300/90 mt-0.5 font-mono">${escapeHtml(p.phonetic || '')}</p>
-            </div>
-            <button onclick="speakText(${JSON.stringify(p.phrase + '. ' + p.example)}, this)" class="shrink-0 py-1.5 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 flex items-center gap-1.5 active:scale-95">
-              <svg class="w-3.5 h-3.5 text-emerald-400" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-              <span>Play</span>
-            </button>
-          </div>
-          <p class="text-xs text-slate-300 leading-relaxed">${escapeHtml(p.meaning)}</p>
-          <p class="text-xs text-slate-400 italic border-l-2 border-slate-700 pl-2.5">"${escapeHtml(p.example)}"</p>
-          <div class="flex items-center justify-end gap-2 pt-1">
-            <button onclick='saveSinglePhrase(${JSON.stringify(p)})' class="text-[11px] font-semibold px-3 py-1.5 rounded-lg border ${isSaved ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300' : 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700'}">
-              ${isSaved ? 'Saved in History ✓' : 'Save to Learned'}
-            </button>
-          </div>
-        `;
-        s3.appendChild(card);
-      });
-
-      // Step 4 Full Script
-      const s4 = document.getElementById('step4-full-script');
-      s4.innerHTML = currentWorkout.lines
-        .map((l) => `<p><span class="text-emerald-400 text-xs font-semibold mr-1.5">${escapeHtml(l.role)}:</span>${escapeHtml(l.text)}</p>`)
-        .join('');
+    function nextBuiltInTopic() {
+      hideBanner();
+      const nextIdx = (parseInt(localStorage.getItem(KEYS.localIdx) || "0", 10) + 1) % DEFAULT_SESSIONS.length;
+      localStorage.setItem(KEYS.localIdx, String(nextIdx));
+      currentSession = DEFAULT_SESSIONS[nextIdx];
+      saveTodaySession(currentSession, "Local Fallback");
+      renderSession(currentSession, "Local Fallback");
     }
 
-    function renderStep2() {
-      const selector = document.getElementById('step2-selector');
-      selector.innerHTML = '';
-      currentWorkout.lines.forEach((line, i) => {
-        const active = !customPracticePhrase && selectedLineIdx === i;
-        const btn = document.createElement('button');
-        btn.className = `shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold border transition ${active ? 'bg-emerald-500/15 border-emerald-500/50 text-emerald-300' : 'bg-slate-800/70 border-slate-700 text-slate-400'}`;
-        btn.textContent = `Line ${i + 1}`;
-        btn.onclick = () => {
-          customPracticePhrase = null;
-          selectedLineIdx = i;
-          renderStep2();
-        };
-        selector.appendChild(btn);
-      });
-
-      if (customPracticePhrase) {
-        const chip = document.createElement('button');
-        chip.className = 'shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold border bg-emerald-500/15 border-emerald-500/50 text-emerald-300';
-        chip.textContent = 'Saved Phrase';
-        selector.appendChild(chip);
-        document.getElementById('step2-line-label').textContent = 'Practice Phrase • From History';
-        document.getElementById('step2-line-text').textContent = customPracticePhrase.example || customPracticePhrase.phrase;
-      } else {
-        const activeLine = currentWorkout.lines[selectedLineIdx];
-        document.getElementById('step2-line-label').textContent = `Line ${selectedLineIdx + 1} • ${activeLine.role}`;
-        document.getElementById('step2-line-text').textContent = activeLine.text;
-      }
-    }
-
-    function playSelectedStep2Line() {
-      const text = document.getElementById('step2-line-text').textContent;
-      speakText(text, null);
-    }
-
-    function playFullScript() {
-      const text = currentWorkout.lines.map(l => l.text).join(' ');
-      speakText(text, null);
-    }
-
-    // ==================== AUDIO CACHING & TTS (STRICT SPOKEN-ONLY TEXT) ====================
-    function simpleHash(str) {
-      let h = 0;
-      for (let i = 0; i < str.length; i++) {
-        h = ((h << 5) - h) + str.charCodeAt(i);
-        h |= 0;
-      }
-      return 'tts_' + Math.abs(h);
-    }
-
-    function loadAudioCacheFromStorage() {
-      try {
-        memoryAudioCache = JSON.parse(localStorage.getItem(STORAGE.AUDIO_CACHE) || '{}');
-      } catch {
-        memoryAudioCache = {};
-      }
-    }
-
-    function saveAudioCacheToStorage() {
-      try {
-        // Keep cache small (~12 entries) so localStorage stays healthy
-        const keys = Object.keys(memoryAudioCache);
-        if (keys.length > 12) {
-          delete memoryAudioCache[keys[0]];
-        }
-        localStorage.setItem(STORAGE.AUDIO_CACHE, JSON.stringify(memoryAudioCache));
-      } catch (e) {
-        console.warn('Audio cache storage full, keeping in memory only.');
-      }
-    }
-
-    function stopCurrentAudio() {
-      if (currentPlayingAudio) {
-        try { currentPlayingAudio.pause(); } catch {}
-        currentPlayingAudio = null;
-      }
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-      }
-    }
-
-    // Converts Gemini PCM (24kHz, 16-bit mono) to playable WAV Blob URL
-    function pcmBase64ToWavUrl(base64Pcm, sampleRate = 24000) {
-      const binary = atob(base64Pcm);
-      const len = binary.length;
-      const bytes = new Uint8Array(len);
-      for (let i = 0; i < len; i++) bytes[i] = binary.charCodeAt(i);
-
-      const buffer = new ArrayBuffer(44 + bytes.length);
-      const view = new DataView(buffer);
-      const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
-
-      writeStr(0, 'RIFF');
-      view.setUint32(4, 36 + bytes.length, true);
-      writeStr(8, 'WAVE');
-      writeStr(12, 'fmt ');
-      view.setUint32(16, 16, true);
-      view.setUint16(20, 1, true);
-      view.setUint16(22, 1, true);
-      view.setUint32(24, sampleRate, true);
-      view.setUint32(28, sampleRate * 2, true);
-      view.setUint16(32, 2, true);
-      view.setUint16(34, 16, true);
-      writeStr(36, 'data');
-      view.setUint32(40, bytes.length, true);
-      new Uint8Array(buffer, 44).set(bytes);
-
-      return URL.createObjectURL(new Blob([buffer], { type: 'audio/wav' }));
-    }
-
-    function fallbackBrowserSpeak(text) {
-      stopCurrentAudio();
-      if (!('speechSynthesis' in window)) {
-        showToast('Audio not supported in this browser.', 'error');
+    async function startRecording() {
+      hideBanner();
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showBanner("Microphone recording is not supported in this browser.", true);
         return;
       }
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = 'en-US';
-      utter.rate = 0.92;
-      utter.pitch = 1.0;
-      window.speechSynthesis.speak(utter);
-    }
-
-    async function speakText(spokenTextOnly, btnEl) {
-      stopCurrentAudio();
-      const cleanText = String(spokenTextOnly || '').trim();
-      if (!cleanText) return;
-
-      const hash = simpleHash(cleanText);
-
-      // 1. Play from cache (0 API calls!)
-      if (memoryAudioCache[hash]) {
-        const entry = memoryAudioCache[hash];
-        const url = entry.mime.includes('pcm') || entry.mime.includes('L16')
-          ? pcmBase64ToWavUrl(entry.b64, 24000)
-          : `data:${entry.mime};base64,${entry.b64}`;
-        currentPlayingAudio = new Audio(url);
-        currentPlayingAudio.play().catch(() => fallbackBrowserSpeak(cleanText));
-        return;
-      }
-
-      const key = getApiKey();
-      if (!key || !navigator.onLine) {
-        fallbackBrowserSpeak(cleanText);
-        return;
-      }
-
-      // 2. Fetch Gemini TTS once and cache it
-      const origLabel = btnEl ? btnEl.innerHTML : null;
-      if (btnEl) {
-        btnEl.disabled = true;
-        btnEl.innerHTML = '<span>...</span>';
-      }
-
       try {
-        // STRICTLY send ONLY the spoken line text—never stage directions or tone prompts
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_TTS_MODEL}:generateContent?key=${encodeURIComponent(key)}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: cleanText }] }],
-            generationConfig: {
-              responseModalities: ['AUDIO'],
-              speechConfig: {
-                voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Kore' } }
-              }
-            }
-          })
-        });
-
-        if (!res.ok) throw new Error(`TTS ${res.status}`);
-        const data = await res.json();
-        const inline = data?.candidates?.[0]?.content?.parts?.[0]?.inlineData;
-        if (!inline || !inline.data) throw new Error('No audio data');
-
-        const mime = inline.mimeType || 'audio/L16;rate=24000';
-        memoryAudioCache[hash] = { mime, b64: inline.data };
-        saveAudioCacheToStorage();
-
-        const url = mime.includes('pcm') || mime.includes('L16')
-          ? pcmBase64ToWavUrl(inline.data, 24000)
-          : `data:${mime};base64,${inline.data}`;
-        currentPlayingAudio = new Audio(url);
-        currentPlayingAudio.play();
-        updateApiStatusUI(false);
-      } catch (err) {
-        console.warn('Gemini TTS fallback:', err);
-        showToast('Using local browser voice (API unavailable/quota).', 'warn');
-        updateApiStatusUI(true);
-        fallbackBrowserSpeak(cleanText);
-      } finally {
-        if (btnEl && origLabel) {
-          btnEl.disabled = false;
-          btnEl.innerHTML = origLabel;
-        }
-      }
-    }
-
-    // ==================== RAW VOICE RECORDING (MediaRecorder) ====================
-    async function toggleRecording(target) {
-      if (mediaRecorder && mediaRecorder.state === 'recording') {
-        mediaRecorder.stop();
-        return;
-      }
-
-      try {
-        stopCurrentAudio();
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        recordedChunks = [];
-        recordingTarget = target;
-
-        const preferredMime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
-          ? 'audio/webm;codecs=opus'
-          : (MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : 'audio/mp4');
-
-        mediaRecorder = new MediaRecorder(stream, { mimeType: preferredMime });
-        recordedMime[target] = preferredMime.split(';')[0];
-
+        audioChunks = [];
+        lastAudioMime = MediaRecorder.isTypeSupported("audio/webm;codecs=opus") ? "audio/webm;codecs=opus"
+          : MediaRecorder.isTypeSupported("audio/mp4") ? "audio/mp4" : "audio/webm";
+        mediaRecorder = new MediaRecorder(stream, { mimeType: lastAudioMime });
         mediaRecorder.ondataavailable = (e) => {
-          if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+          if (e.data && e.data.size > 0) audioChunks.push(e.data);
         };
-
-        mediaRecorder.onstop = async () => {
-          stream.getTracks().forEach(t => t.stop());
-          const blob = new Blob(recordedChunks, { type: recordedMime[target] });
-          recordedBlobs[target] = blob;
-
-          const reader = new FileReader();
-          reader.onloadend = () => {
-            const dataUrl = reader.result;
-            recordedBase64[target] = String(dataUrl).split(',')[1];
-          };
-          reader.readAsDataURL(blob);
-
-          const audioEl = document.getElementById(`audio-playback-${target}`);
-          audioEl.src = URL.createObjectURL(blob);
-          document.getElementById(`${target}-playback-box`).classList.remove('hidden');
-
-          document.getElementById(`rec-ring-${target}`).classList.add('hidden');
-          document.getElementById(`btn-rec-${target}`).classList.remove('bg-rose-600');
-          document.getElementById(`btn-rec-${target}`).classList.add('bg-emerald-600');
-          document.getElementById(`rec-status-${target}`).textContent = 'Take saved! Play it back or tap Analyze.';
+        mediaRecorder.onstop = () => {
+          lastAudioBlob = new Blob(audioChunks, { type: lastAudioMime.split(";")[0] });
+          const url = URL.createObjectURL(lastAudioBlob);
+          const audioEl = $("playbackAudio");
+          audioEl.src = url;
+          audioEl.classList.remove("hidden");
+          $("analyzeBtn").classList.remove("hidden");
+          $("analysisStatus").textContent = `Recorded ${Math.max(1, Math.round(lastAudioBlob.size / 1024))} KB. Ready to analyze.`;
+          stream.getTracks().forEach((t) => t.stop());
         };
-
         mediaRecorder.start();
-        document.getElementById(`rec-ring-${target}`).classList.remove('hidden');
-        document.getElementById(`btn-rec-${target}`).classList.remove('bg-emerald-600');
-        document.getElementById(`btn-rec-${target}`).classList.add('bg-rose-600');
-        document.getElementById(`rec-status-${target}`).textContent = 'Recording... Tap again to stop.';
+        $("recBtn").classList.add("hidden");
+        $("stopBtn").classList.remove("hidden");
+        $("analyzeBtn").classList.add("hidden");
+        $("feedbackBox").classList.add("hidden");
+        $("analysisStatus").textContent = "Recording... speak clearly at your own pace.";
       } catch (err) {
-        console.error(err);
-        showToast('Microphone permission denied or unavailable.', 'error');
+        showBanner(`Mic error: ${err.message}`, true);
       }
     }
 
-    // ==================== RAW AUDIO ANALYSIS VIA GEMINI FLASH ====================
-    async function analyzeRecording(target) {
-      const feedbackBox = document.getElementById(`feedback-box-${target}`);
-      const spinner = document.getElementById(`analyze-spinner-${target}`);
-      const btn = document.getElementById(`btn-analyze-${target}`);
-
-      const expectedText = target === 'line'
-        ? document.getElementById('step2-line-text').textContent
-        : currentWorkout.lines.map(l => l.text).join(' ');
-
-      const key = getApiKey();
-      const b64 = recordedBase64[target];
-
-      // Emergency local fallback if no API key, offline, or missing recording
-      if (!key || !navigator.onLine || !b64) {
-        showLocalSelfCheck(feedbackBox, expectedText, !key ? 'Add a Gemini API key in Settings for real audio feedback.' : 'You are offline — using local self-check.');
-        if (!key || !navigator.onLine) updateApiStatusUI(true);
-        return;
+    function stopRecording() {
+      if (mediaRecorder && mediaRecorder.state !== "inactive") {
+        mediaRecorder.stop();
       }
+      $("stopBtn").classList.add("hidden");
+      $("recBtn").classList.remove("hidden");
+    }
 
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          const result = String(reader.result || "");
+          resolve(result.split(",")[1] || "");
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    async function analyzeSpeech() {
+      if (!lastAudioBlob) return;
+      hideBanner();
+      const btn = $("analyzeBtn");
       btn.disabled = true;
-      spinner.classList.remove('hidden');
-
-      const prompt = `You are a calm, encouraging English speaking coach helping a non-native speaker record honest Facebook Reels hotel reviews.
-Target script: "${expectedText}"
-
-Listen to the attached audio recording directly. Return ONLY valid JSON:
-{
-  "transcript": "Exactly what you heard the speaker say",
-  "pacingAndPauses": "Brief specific feedback on dead pauses, speed, and smoothness (1-2 short sentences)",
-  "pronunciationTips": ["1-2 short, simple tips on tricky words heard in this clip"],
-  "reelRetentionTip": "One friendly tip to keep Western viewers watching"
-}`;
-
+      btn.textContent = "Listening...";
+      $("analysisStatus").textContent = "Sending raw audio to Gemini...";
+      const box = $("feedbackBox");
       try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_TEXT_MODEL}:generateContent?key=${encodeURIComponent(key)}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{
-              parts: [
-                { text: prompt },
-                { inlineData: { mimeType: recordedMime[target], data: b64 } }
-              ]
-            }],
-            generationConfig: { responseMimeType: 'application/json', temperature: 0.4 }
-          })
-        });
-
-        if (!res.ok) throw new Error(`Audio API ${res.status}`);
-        const data = await res.json();
-        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-        const fb = JSON.parse(rawText);
-
-        feedbackBox.innerHTML = `
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">AI Speech Feedback</span>
-            <span class="text-[10px] text-slate-400">Raw audio analyzed</span>
-          </div>
-          <div class="space-y-1">
-            <div class="text-[11px] font-semibold text-slate-400">What I heard</div>
-            <p class="text-sm text-slate-100">"${escapeHtml(fb.transcript || '')}"</p>
-          </div>
-          <div class="space-y-1">
-            <div class="text-[11px] font-semibold text-slate-400">Pauses & Pacing</div>
-            <p class="text-xs text-slate-200 leading-relaxed">${escapeHtml(fb.pacingAndPauses || '')}</p>
-          </div>
-          <div class="space-y-1">
-            <div class="text-[11px] font-semibold text-slate-400">Pronunciation Tips</div>
-            <ul class="list-disc list-inside text-xs text-amber-200 space-y-1">
-              ${(fb.pronunciationTips || []).map(t => `<li>${escapeHtml(t)}</li>`).join('')}
-            </ul>
-          </div>
-          <div class="bg-emerald-500/10 border border-emerald-500/20 rounded-xl p-2.5 text-xs text-emerald-200">
-            <strong class="text-emerald-300">Reel tip:</strong> ${escapeHtml(fb.reelRetentionTip || '')}
-          </div>
+        const base64Audio = await blobToBase64(lastAudioBlob);
+        const targetText = (currentSession?.lines || []).map((l) => l.text).join(" ");
+        const prompt = [
+          "You are a friendly English speaking coach for a non-native creator recording honest Facebook Reels hotel reviews.",
+          "Listen closely to this raw audio recording and compare it gently to the target lines:",
+          targetText,
+          "Return ONLY valid JSON with keys:",
+          `{"transcript":"what you actually heard","pacing":"short feedback on speed and pauses","pronunciation":"1-2 specific words to improve and how to say them","tip":"one simple encouraging tip to hold Western viewers"}`
+        ].join("\n");
+        const cleanMime = lastAudioMime.split(";")[0];
+        const raw = await callGemini([
+          { text: prompt },
+          { inlineData: { mimeType: cleanMime, data: base64Audio } }
+        ], true);
+        const data = JSON.parse(raw.replace(/```json|```/g, "").trim());
+        box.innerHTML = `
+          <h4>What Gemini Heard</h4>
+          <p>${escapeHtml(data.transcript)}</p>
+          <h4>Pauses &amp; Pacing</h4>
+          <p>${escapeHtml(data.pacing)}</p>
+          <h4>Pronunciation Focus</h4>
+          <p>${escapeHtml(data.pronunciation)}</p>
+          <h4>Reel Retention Tip</h4>
+          <p>${escapeHtml(data.tip)}</p>
         `;
-        feedbackBox.classList.remove('hidden');
-        updateApiStatusUI(false);
-        showToast('Speech analyzed successfully!', 'success');
+        box.classList.remove("hidden");
+        $("analysisStatus").textContent = "Analysis complete (1 API call used).";
       } catch (err) {
-        console.warn('Audio analysis fallback:', err);
-        updateApiStatusUI(true);
-        showToast('API limit/error — showing local self-check.', 'warn');
-        showLocalSelfCheck(feedbackBox, expectedText, 'API temporarily unavailable. Listen back to your recording and check these 3 points:');
+        box.innerHTML = `
+          <h4>Local Self-Check Fallback</h4>
+          <p>Could not reach Gemini (${escapeHtml(err.message)}). Play your recording above and check:</p>
+          <p>1. Are there silent gaps longer than 1 second you can trim in your editor?</p>
+          <p>2. Did you clearly finish the last consonant sound of key words?</p>
+          <p>3. Tap "Listen &amp; Replay" in Step 1, then try one more take.</p>
+        `;
+        box.classList.remove("hidden");
+        $("analysisStatus").textContent = "Switched to local fallback.";
+        showBanner(`API analysis failed (${err.message}). Local checklist shown instead.`, true);
       } finally {
         btn.disabled = false;
-        spinner.classList.add('hidden');
+        btn.textContent = "Analyze My Speech (1 Call)";
       }
     }
 
-    function showLocalSelfCheck(box, expectedText, reason) {
-      box.innerHTML = `
-        <div class="text-xs font-bold uppercase tracking-wider text-amber-300">Local Self-Check</div>
-        <p class="text-xs text-slate-400">${escapeHtml(reason)}</p>
-        <ul class="space-y-1.5 text-xs text-slate-200 pt-1">
-          <li>• Did you avoid any pause longer than 1 second?</li>
-          <li>• Were the key words clear when you replayed your audio?</li>
-          <li>• Did your voice stay calm and steady like a real hotel auditor?</li>
-        </ul>
-      `;
-      box.classList.remove('hidden');
-    }
-
-    // ==================== LEARNED HISTORY ====================
-    function getHistory() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE.HISTORY) || '[]');
-      } catch {
-        return [];
+    function completeToday() {
+      const today = todayKey();
+      const last = localStorage.getItem(KEYS.lastDone);
+      let streak = parseInt(localStorage.getItem(KEYS.streak) || "0", 10);
+      if (last !== today) {
+        streak += 1;
+        localStorage.setItem(KEYS.streak, String(streak));
+        localStorage.setItem(KEYS.lastDone, today);
       }
-    }
+      loadStreak();
 
-    function saveHistory(arr) {
-      localStorage.setItem(STORAGE.HISTORY, JSON.stringify(arr));
-      document.getElementById('history-count-badge').textContent = arr.length;
-    }
-
-    function saveDailyPhrasesToHistory(phrases, notify = true) {
-      const list = getHistory();
-      let added = 0;
-      const today = getTodayKey();
-      phrases.forEach((p) => {
-        if (!list.some(item => item.phrase.toLowerCase() === p.phrase.toLowerCase())) {
-          list.unshift({ ...p, dateAdded: today });
-          added++;
+      const history = JSON.parse(localStorage.getItem(KEYS.history) || "[]");
+      (currentSession?.phrases || []).forEach((p) => {
+        if (!history.some((h) => h.phrase.toLowerCase() === p.phrase.toLowerCase())) {
+          history.unshift({
+            phrase: p.phrase,
+            meaning: p.meaning,
+            example: p.example,
+            topic: currentSession.topic,
+            date: today
+          });
         }
       });
-      saveHistory(list);
-      if (notify && added > 0) showToast(`Saved ${added} new phrase${added > 1 ? 's' : ''}!`, 'success');
-    }
-
-    function saveSinglePhrase(p) {
-      saveDailyPhrasesToHistory([p], true);
-      renderWorkout();
+      localStorage.setItem(KEYS.history, JSON.stringify(history));
       renderHistory();
-    }
-
-    function deletePhrase(phraseText) {
-      const list = getHistory().filter(item => item.phrase !== phraseText);
-      saveHistory(list);
-      renderHistory();
-      renderWorkout();
-      showToast('Phrase removed from history.', 'info');
-    }
-
-    function practicePhraseNow(p) {
-      customPracticePhrase = p;
-      switchTab('workout');
-      goToStep(2);
-      showToast(`Ready to practice: "${p.phrase}"`, 'info');
+      showBanner(`Saved! Day ${streak} streak updated and phrases added to Learned History.`);
     }
 
     function renderHistory() {
-      const list = getHistory();
-      document.getElementById('history-count-badge').textContent = list.length;
-      const query = (document.getElementById('history-search').value || '').trim().toLowerCase();
-      const filtered = query
-        ? list.filter(p => (p.phrase + ' ' + p.meaning + ' ' + p.example).toLowerCase().includes(query))
-        : list;
-
-      const container = document.getElementById('history-list');
-      if (filtered.length === 0) {
-        container.innerHTML = `<div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center text-xs text-slate-400">No phrases found yet. Complete Step 3 in Today's Workout to build your library.</div>`;
+      const q = ($("historySearch").value || "").toLowerCase().trim();
+      const history = JSON.parse(localStorage.getItem(KEYS.history) || "[]");
+      const list = $("historyList");
+      const filtered = history.filter((item) =>
+        !q ||
+        item.phrase.toLowerCase().includes(q) ||
+        item.meaning.toLowerCase().includes(q) ||
+        (item.topic || "").toLowerCase().includes(q)
+      );
+      if (!filtered.length) {
+        list.innerHTML = `<p class="muted">No saved phrases yet. Complete today's workout to build your library.</p>`;
         return;
       }
-
-      container.innerHTML = '';
-      filtered.forEach((p) => {
-        const card = document.createElement('div');
-        card.className = 'bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2.5';
+      list.innerHTML = "";
+      filtered.forEach((item) => {
+        const card = document.createElement("div");
+        card.className = "phrase-card";
         card.innerHTML = `
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <h4 class="text-sm sm:text-base font-bold text-emerald-300">${escapeHtml(p.phrase)}</h4>
-              <div class="flex items-center gap-2 mt-0.5 flex-wrap">
-                <span class="text-[11px] font-mono text-amber-300/90">${escapeHtml(p.phonetic || '')}</span>
-                <span class="text-[10px] text-slate-500">• ${escapeHtml(p.dateAdded || '')}</span>
-              </div>
-            </div>
-            <button onclick='deletePhrase(${JSON.stringify(p.phrase)})' aria-label="Delete phrase" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-slate-800">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-            </button>
-          </div>
-          <p class="text-xs text-slate-300">${escapeHtml(p.meaning)}</p>
-          <p class="text-xs text-slate-400 italic border-l-2 border-slate-700 pl-2.5">"${escapeHtml(p.example)}"</p>
-          <div class="flex gap-2 pt-1">
-            <button onclick="speakText(${JSON.stringify(p.phrase + '. ' + p.example)}, this)" class="flex-1 py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 flex items-center justify-center gap-1.5 active:scale-95">
-              <svg class="w-3.5 h-3.5 text-emerald-400" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-              <span>Replay</span>
-            </button>
-            <button onclick='practicePhraseNow(${JSON.stringify(p)})' class="flex-1 py-2 px-3 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-xs font-semibold text-emerald-300 active:scale-95">
-              Practice Now
-            </button>
+          <div class="phrase-head">${escapeHtml(item.phrase)}</div>
+          <div class="phrase-sub">${escapeHtml(item.meaning)} &bull; ${escapeHtml(item.date)}</div>
+          <div class="tip-text">"${escapeHtml(item.example)}"</div>
+          <div class="btn-row">
+            <button class="btn btn-secondary" type="button">Hear Phrase</button>
           </div>
         `;
-        container.appendChild(card);
+        card.querySelector("button").addEventListener("click", () => speakText(`${item.phrase}. ${item.example}`));
+        list.appendChild(card);
       });
     }
 
-    // ==================== HELPERS ====================
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.dataset.tab;
+        $("workoutTab").classList.toggle("hidden", tab !== "workout");
+        $("historyTab").classList.toggle("hidden", tab !== "history");
+        if (tab === "history") renderHistory();
+      });
+    });
+
+    $("settingsBtn").addEventListener("click", () => {
+      $("apiKeyInput").value = getApiKey();
+      $("modelInput").value = getModel();
+      $("voiceRate").value = String(getVoiceRate());
+      $("keyTestResult").textContent = "";
+      $("settingsModal").classList.add("open");
+    });
+    $("closeSettingsBtn").addEventListener("click", () => $("settingsModal").classList.remove("open"));
+    $("saveSettingsBtn").addEventListener("click", () => {
+      localStorage.setItem(KEYS.apiKey, $("apiKeyInput").value.trim());
+      localStorage.setItem(KEYS.model, $("modelInput").value);
+      localStorage.setItem(KEYS.rate, $("voiceRate").value);
+      $("keyTestResult").textContent = "Settings saved locally in your browser.";
+    });
+    $("testKeyBtn").addEventListener("click", async () => {
+      localStorage.setItem(KEYS.apiKey, $("apiKeyInput").value.trim());
+      localStorage.setItem(KEYS.model, $("modelInput").value);
+      $("keyTestResult").textContent = "Testing API key...";
+      try {
+        const reply = await callGemini([{ text: "Reply with exactly: OK" }], false);
+        $("keyTestResult").textContent = `Success: ${reply.trim().slice(0, 40)}`;
+      } catch (err) {
+        $("keyTestResult").textContent = `Failed: ${err.message}`;
+      }
+    });
+
+    $("refreshBtn").addEventListener("click", generateAIWorkout);
+    $("nextLocalBtn").addEventListener("click", nextBuiltInTopic);
+    $("recBtn").addEventListener("click", startRecording);
+    $("stopBtn").addEventListener("click", stopRecording);
+    $("analyzeBtn").addEventListener("click", analyzeSpeech);
+    $("completeBtn").addEventListener("click", completeToday);
+    $("historySearch").addEventListener("input", renderHistory);
+
+    loadStreak();
+    loadSession();
+    renderHistory();
   </script>
 </body>
 </html>
-```
