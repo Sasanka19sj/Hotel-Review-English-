@@ -256,9 +256,10 @@
 
     <section class="card">
       <div class="step-label">Step 1 &bull; Listen &amp; Shadow (~1 min)</div>
-      <p class="muted">Batch-generate today's male voiceovers once, then replay as much as you want with 0 extra calls.</p>
+      <p class="muted">Batch-generates all lines &amp; phrases in parallel (concurrency 2) and caches them locally. Strict male voices only.</p>
       <div class="btn-row">
-        <button class="btn btn-success" id="batchTtsBtn">Batch Generate Today's Voices</button>
+        <button class="btn btn-success" id="batchTtsBtn">Batch Generate Voices (Parallel)</button>
+        <button class="btn btn-secondary" id="exportBatchBtn">Download Batch JSONL</button>
       </div>
       <div id="batchProgress" class="muted" style="margin-top:6px;"></div>
       <div id="linesContainer"></div>
@@ -315,24 +316,31 @@
         </select>
       </div>
       <div class="field">
-        <label for="ttsModelInput">Gemini TTS Model (Voiceover)</label>
+        <label for="ttsModelInput">Gemini TTS Model</label>
         <select id="ttsModelInput">
-          <option value="gemini-2.5-flash-preview-tts">gemini-2.5-flash-preview-tts</option>
-          <option value="gemini-2.5-pro-preview-tts">gemini-2.5-pro-preview-tts</option>
+          <option value="gemini-3.8-flash-lite-tts">gemini-3.8-flash-lite-tts (Recommended)</option>
+          <option value="gemini-3.8-flash-tts">gemini-3.8-flash-tts</option>
+          <option value="gemini-2.5-flash-preview-tts">gemini-2.5-flash-preview-tts (Legacy)</option>
         </select>
       </div>
       <div class="field">
-        <label for="ttsVoiceInput">Male Voice Only</label>
+        <label for="ttsVoiceInput">Male Voice Only (Gemini Prebuilt)</label>
         <select id="ttsVoiceInput">
-          <option value="Charon">Charon (Male - steady, low)</option>
-          <option value="Puck">Puck (Male - conversational)</option>
-          <option value="Fenrir">Fenrir (Male - firm, clear)</option>
-          <option value="Orus">Orus (Male - crisp, direct)</option>
+          <option value="Charon">Charon (Male - calm, lower)</option>
+          <option value="Orus">Orus (Male - firm, lower-mid)</option>
+          <option value="Algieba">Algieba (Male - smooth, lower)</option>
+          <option value="Rasalgethi">Rasalgethi (Male - narrator, mid)</option>
+          <option value="Schedar">Schedar (Male - steady, lower-mid)</option>
+          <option value="Puck">Puck (Male - upbeat, mid)</option>
+          <option value="Fenrir">Fenrir (Male - energetic, lower-mid)</option>
         </select>
       </div>
       <div class="field">
-        <label for="voiceRate">Browser Fallback Voice Speed</label>
-        <input type="range" id="voiceRate" min="0.7" max="1.15" step="0.05" value="0.92" />
+        <label for="fallbackMode">If Gemini TTS Fails</label>
+        <select id="fallbackMode">
+          <option value="strict_male_browser">Browser voice (prefer male, never silently swap)</option>
+          <option value="mute_error">Show error only (no browser TTS)</option>
+        </select>
       </div>
       <div class="btn-row">
         <button class="btn btn-primary" id="saveSettingsBtn">Save Settings</button>
@@ -345,7 +353,7 @@
   </div>
 
   <script>
-    const MALE_VOICES = new Set(["Charon", "Puck", "Fenrir", "Orus"]);
+    const MALE_VOICES = new Set(["Charon", "Orus", "Algieba", "Rasalgethi", "Schedar", "Puck", "Fenrir"]);
 
     const DEFAULT_SESSIONS = [
       {
@@ -381,7 +389,7 @@
       model: "hotel_coach_model",
       ttsModel: "hotel_coach_tts_model",
       ttsVoice: "hotel_coach_tts_voice",
-      rate: "hotel_coach_voice_rate",
+      fallbackMode: "hotel_coach_fallback_mode",
       session: "hotel_coach_today_session",
       streak: "hotel_coach_streak",
       lastDone: "hotel_coach_last_done",
@@ -415,26 +423,32 @@
 
     function getApiKey() { return (localStorage.getItem(KEYS.apiKey) || "").trim(); }
     function getModel() { return localStorage.getItem(KEYS.model) || "gemini-3.5-flash-lite"; }
-    function getTtsModel() { return localStorage.getItem(KEYS.ttsModel) || "gemini-2.5-flash-preview-tts"; }
+    function getTtsModel() { return localStorage.getItem(KEYS.ttsModel) || "gemini-3.8-flash-lite-tts"; }
     function getTtsVoice() {
       const saved = localStorage.getItem(KEYS.ttsVoice) || "Charon";
       return MALE_VOICES.has(saved) ? saved : "Charon";
     }
-    function getVoiceRate() { return parseFloat(localStorage.getItem(KEYS.rate) || "0.92"); }
+    function getFallbackMode() { return localStorage.getItem(KEYS.fallbackMode) || "strict_male_browser"; }
 
-    function speakBrowserFallback(text) {
-      if (!("speechSynthesis" in window)) {
-        showBanner("Browser speech playback is not supported on this device.", true);
+    function speakBrowserMaleOnly(text) {
+      if (getFallbackMode() === "mute_error") return;
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+      const male = voices.find((v) =>
+        /en/i.test(v.lang) &&
+        /male|david|mark|daniel|guy|george|ryan|aaron|arthur|thomas|alex/i.test(v.name) &&
+        !/female|zira|samantha|victoria|karen|moira|tessa|aria|jenny|hazel/i.test(v.name)
+      );
+      if (!male) {
+        showBanner("No male browser voice found on this device; Gemini TTS error shown above.", true);
         return;
       }
-      window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
-      u.lang = "en-US";
-      u.rate = getVoiceRate();
-      u.pitch = 0.92;
-      const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-      const maleVoice = voices.find((v) => /en/i.test(v.lang) && /male|david|mark|daniel|guy|george|ryan|aaron/i.test(v.name));
-      if (maleVoice) u.voice = maleVoice;
+      u.voice = male;
+      u.lang = male.lang || "en-US";
+      u.rate = 0.92;
+      u.pitch = 0.9;
       window.speechSynthesis.speak(u);
     }
 
@@ -464,6 +478,7 @@
 
     async function fetchGeminiTtsUrl(cleanText) {
       const voice = getTtsVoice();
+      if (!MALE_VOICES.has(voice)) throw new Error("Voice must be a male prebuilt voice.");
       const cacheKey = `${getTtsModel()}|${voice}|${cleanText}`;
       if (ttsMemoryCache.has(cacheKey)) return ttsMemoryCache.get(cacheKey);
 
@@ -488,7 +503,7 @@
       });
       if (!res.ok) {
         const errText = await res.text().catch(() => "");
-        throw new Error(`TTS HTTP ${res.status}: ${errText.slice(0, 120)}`);
+        throw new Error(`TTS HTTP ${res.status}: ${errText.slice(0, 140)}`);
       }
       const json = await res.json();
       const inline = json?.candidates?.[0]?.content?.parts?.[0]?.inlineData;
@@ -505,10 +520,7 @@
       return audioUrl;
     }
 
-    function sleep(ms) {
-      return new Promise((resolve) => setTimeout(resolve, ms));
-    }
-
+    // Bounded-concurrency batch runner (2 parallel workers) for browser speed without hammering RPM
     async function batchGenerateTodayVoices() {
       if (!currentSession) return;
       const key = getApiKey();
@@ -525,36 +537,69 @@
       const btn = $("batchTtsBtn");
       const prog = $("batchProgress");
       btn.disabled = true;
-      let done = 0;
-      let failed = 0;
 
-      for (const text of items) {
-        prog.textContent = `Generating voice ${done + 1} of ${items.length} (${getTtsVoice()})...`;
-        try {
-          await fetchGeminiTtsUrl(text);
-          done += 1;
-        } catch (err) {
-          failed += 1;
-          showBanner(`Batch TTS issue on item ${done + failed}: ${err.message}`, true);
-          break;
+      let completed = 0;
+      let failedMsg = "";
+      const concurrency = Math.min(2, items.length);
+      let nextIndex = 0;
+
+      async function worker() {
+        while (nextIndex < items.length && !failedMsg) {
+          const idx = nextIndex++;
+          prog.textContent = `Batch generating (${getTtsVoice()}): ${completed}/${items.length} ready...`;
+          try {
+            await fetchGeminiTtsUrl(items[idx]);
+            completed += 1;
+            prog.textContent = `Batch generating (${getTtsVoice()}): ${completed}/${items.length} ready...`;
+          } catch (err) {
+            failedMsg = err.message;
+          }
         }
-        await sleep(350);
       }
 
-      prog.textContent = failed
-        ? `Cached ${done}/${items.length} voices before stopping.`
-        : `All ${done}/${items.length} male Gemini voiceovers cached for zero-cost replay.`;
+      await Promise.all(Array.from({ length: concurrency }, worker));
+
+      if (failedMsg) {
+        showBanner(`Batch TTS error: ${failedMsg}`, true);
+        prog.textContent = `Cached ${completed}/${items.length} voices before error.`;
+      } else {
+        hideBanner();
+        prog.textContent = `Batch complete: ${completed}/${items.length} male voiceovers cached.`;
+      }
       btn.disabled = false;
+    }
+
+    function exportBatchJsonl() {
+      if (!currentSession) return;
+      const voice = getTtsVoice();
+      const items = [
+        ...(currentSession.lines || []).map((l, i) => ({ key: `line_${i}`, text: l.text })),
+        ...(currentSession.phrases || []).map((p, i) => ({ key: `phrase_${i}`, text: `${p.phrase} ${p.example}` }))
+      ];
+      const lines = items.map((it) => JSON.stringify({
+        key: it.key,
+        request: {
+          contents: [{ parts: [{ text: it.text }] }],
+          generationConfig: {
+            responseModalities: ["AUDIO"],
+            speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } }
+          }
+        }
+      }));
+      const blob = new Blob([lines.join("\n") + "\n"], { type: "application/jsonl" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `gemini-tts-batch-${todayKey()}.jsonl`;
+      a.click();
+      URL.revokeObjectURL(url);
     }
 
     async function speakText(text, btnEl = null) {
       const cleanText = String(text || "").trim();
       if (!cleanText) return;
 
-      if (activeAudio) {
-        activeAudio.pause();
-        activeAudio = null;
-      }
+      if (activeAudio) { activeAudio.pause(); activeAudio = null; }
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
 
       const origText = btnEl ? btnEl.textContent : "";
@@ -566,8 +611,8 @@
         activeAudio = audio;
         await audio.play();
       } catch (err) {
-        showBanner(`Gemini TTS fallback to local voice (${err.message}).`, true);
-        speakBrowserFallback(cleanText);
+        showBanner(`Gemini TTS failed (${err.message}).`, true);
+        speakBrowserMaleOnly(cleanText);
       } finally {
         if (btnEl) { btnEl.disabled = false; btnEl.textContent = origText; }
       }
@@ -619,9 +664,7 @@
         box.innerHTML = `
           <div class="line-tag">${escapeHtml(line.tag)}</div>
           <div class="line-text">${escapeHtml(line.text)}</div>
-          <div class="btn-row">
-            <button class="btn btn-primary" type="button">Listen (${getTtsVoice()})</button>
-          </div>
+          <div class="btn-row"><button class="btn btn-primary" type="button">Listen (${getTtsVoice()})</button></div>
           <div class="tip-text">${escapeHtml(line.tip || "")}</div>
         `;
         const btn = box.querySelector("button");
@@ -638,9 +681,7 @@
           <div class="phrase-head">${escapeHtml(p.phrase)}</div>
           <div class="phrase-sub">${escapeHtml(p.meaning)}</div>
           <div class="tip-text">Example: "${escapeHtml(p.example)}"</div>
-          <div class="btn-row">
-            <button class="btn btn-secondary" type="button">Hear Phrase (${getTtsVoice()})</button>
-          </div>
+          <div class="btn-row"><button class="btn btn-secondary" type="button">Hear Phrase (${getTtsVoice()})</button></div>
         `;
         const btn = card.querySelector("button");
         btn.addEventListener("click", () => speakText(`${p.phrase} ${p.example}`, btn));
@@ -860,7 +901,7 @@
       $("modelInput").value = getModel();
       $("ttsModelInput").value = getTtsModel();
       $("ttsVoiceInput").value = getTtsVoice();
-      $("voiceRate").value = String(getVoiceRate());
+      $("fallbackMode").value = getFallbackMode();
       $("keyTestResult").textContent = "";
       $("settingsModal").classList.add("open");
     });
@@ -871,7 +912,7 @@
       localStorage.setItem(KEYS.model, $("modelInput").value);
       localStorage.setItem(KEYS.ttsModel, $("ttsModelInput").value);
       localStorage.setItem(KEYS.ttsVoice, chosenVoice);
-      localStorage.setItem(KEYS.rate, $("voiceRate").value);
+      localStorage.setItem(KEYS.fallbackMode, $("fallbackMode").value);
       renderSession(currentSession, $("sourceBadge").textContent);
       $("keyTestResult").textContent = `Saved (Male voice: ${chosenVoice}).`;
     });
@@ -893,6 +934,7 @@
     });
 
     $("batchTtsBtn").addEventListener("click", batchGenerateTodayVoices);
+    $("exportBatchBtn").addEventListener("click", exportBatchJsonl);
     $("refreshBtn").addEventListener("click", generateAIWorkout);
     $("nextLocalBtn").addEventListener("click", nextBuiltInTopic);
     $("recBtn").addEventListener("click", startRecording);
