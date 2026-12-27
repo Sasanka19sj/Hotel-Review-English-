@@ -256,7 +256,7 @@
 
     <section class="card">
       <div class="step-label">Step 1 &bull; Listen &amp; Shadow (~1 min)</div>
-      <p class="muted">Tap Listen as many times as you need. No countdown timers.</p>
+      <p class="muted">Gemini TTS is cached per line so replays use 0 extra calls. Falls back to browser voice only on error.</p>
       <div id="linesContainer"></div>
     </section>
 
@@ -303,11 +303,27 @@
         <input type="password" id="apiKeyInput" placeholder="AIza..." />
       </div>
       <div class="field">
-        <label for="modelInput">Gemini Model (raw audio + text)</label>
+        <label for="modelInput">Text &amp; Audio Analysis Model</label>
         <select id="modelInput">
           <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Recommended)</option>
           <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
           <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="ttsModelInput">Gemini TTS Model (Voiceover)</label>
+        <select id="ttsModelInput">
+          <option value="gemini-2.5-flash-preview-tts">gemini-2.5-flash-preview-tts</option>
+          <option value="gemini-2.5-pro-preview-tts">gemini-2.5-pro-preview-tts</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="ttsVoiceInput">Gemini Voice Name</label>
+        <select id="ttsVoiceInput">
+          <option value="Aoede">Aoede (Calm, clear)</option>
+          <option value="Kore">Kore (Warm, natural)</option>
+          <option value="Puck">Puck (Conversational)</option>
+          <option value="Charon">Charon (Steady, low)</option>
         </select>
       </div>
       <div class="field">
@@ -317,6 +333,7 @@
       <div class="btn-row">
         <button class="btn btn-primary" id="saveSettingsBtn">Save Settings</button>
         <button class="btn btn-secondary" id="testKeyBtn">Test Key</button>
+        <button class="btn btn-secondary" id="clearTtsCacheBtn">Clear Voice Cache</button>
         <button class="btn btn-secondary" id="closeSettingsBtn">Close</button>
       </div>
       <div id="keyTestResult" class="muted" style="margin-top:8px;"></div>
@@ -350,38 +367,14 @@
           { phrase: "Skip this if you are a light sleeper.", meaning: "Quick filter telling viewers who should avoid the hotel.", example: "Skip this if you are a light sleeper near the elevator." },
           { phrase: "It keeps coming up in reviews.", meaning: "Shows a complaint is a real pattern, not one bad guest.", example: "Slow Wi-Fi keeps coming up in recent reviews." }
         ]
-      },
-      {
-        topic: "Beachfront Distance Reality",
-        goal: "Practice clear pacing on contrast words like 'actually' and 'walk'.",
-        lines: [
-          { tag: "Hook (0-3s)", text: "The listing says beachfront, so I checked the real map.", tip: "Drop your voice slightly on 'real map'." },
-          { tag: "Proof", text: "It is actually a twelve-minute walk across a busy main road.", tip: "Pronounce 'actually' as AK-chu-uh-lee." },
-          { tag: "Honest Verdict", text: "Good value for young couples. Tougher if you carry kids and beach gear.", tip: "Short pause between the two sentences." }
-        ],
-        phrases: [
-          { phrase: "On paper, it looks great.", meaning: "The ad sounds perfect before checking reality.", example: "On paper, it looks great, but parking costs extra." },
-          { phrase: "Check the map before you click book.", meaning: "Practical advice that triggers saves and shares.", example: "Always check the map before you click book." }
-        ]
-      },
-      {
-        topic: "Breakfast & Elevator Trap",
-        goal: "Reduce filler words and connect short phrases smoothly.",
-        lines: [
-          { tag: "Hook (0-3s)", text: "Two small problems ruined many stays at this four-star hotel.", tip: "Pause for half a second after 'problems'." },
-          { tag: "Proof", text: "Guests waited ten minutes for one slow elevator every morning.", tip: "Emphasize 'ten minutes'." },
-          { tag: "Honest Verdict", text: "Check live prices in my bio if you still want to compare dates.", tip: "Friendly, no-pressure ending." }
-        ],
-        phrases: [
-          { phrase: "A common dealbreaker is...", meaning: "Highlights the single flaw that stops bookings.", example: "A common dealbreaker here is the tiny bathroom." },
-          { phrase: "If you still want to check dates...", meaning: "Honest, low-pressure affiliate bridge.", example: "If you still want to check dates, the link is in my bio." }
-        ]
       }
     ];
 
     const KEYS = {
       apiKey: "hotel_coach_api_key",
       model: "hotel_coach_model",
+      ttsModel: "hotel_coach_tts_model",
+      ttsVoice: "hotel_coach_tts_voice",
       rate: "hotel_coach_voice_rate",
       session: "hotel_coach_today_session",
       streak: "hotel_coach_streak",
@@ -391,6 +384,8 @@
     };
 
     const $ = (id) => document.getElementById(id);
+    const ttsMemoryCache = new Map();
+    let activeAudio = null;
 
     let currentSession = null;
     let mediaRecorder = null;
@@ -412,19 +407,13 @@
       $("statusBanner").className = "status-banner";
     }
 
-    function getApiKey() {
-      return (localStorage.getItem(KEYS.apiKey) || "").trim();
-    }
+    function getApiKey() { return (localStorage.getItem(KEYS.apiKey) || "").trim(); }
+    function getModel() { return localStorage.getItem(KEYS.model) || "gemini-3.5-flash-lite"; }
+    function getTtsModel() { return localStorage.getItem(KEYS.ttsModel) || "gemini-2.5-flash-preview-tts"; }
+    function getTtsVoice() { return localStorage.getItem(KEYS.ttsVoice) || "Aoede"; }
+    function getVoiceRate() { return parseFloat(localStorage.getItem(KEYS.rate) || "0.92"); }
 
-    function getModel() {
-      return localStorage.getItem(KEYS.model) || "gemini-3.5-flash-lite";
-    }
-
-    function getVoiceRate() {
-      return parseFloat(localStorage.getItem(KEYS.rate) || "0.92");
-    }
-
-    function speakText(text) {
+    function speakBrowserFallback(text) {
       if (!("speechSynthesis" in window)) {
         showBanner("Browser speech playback is not supported on this device.", true);
         return;
@@ -435,6 +424,102 @@
       u.rate = getVoiceRate();
       u.pitch = 1;
       window.speechSynthesis.speak(u);
+    }
+
+    function pcm16Base64ToWavUrl(base64Pcm, sampleRate = 24000) {
+      const raw = atob(base64Pcm);
+      const pcmBytes = new Uint8Array(raw.length);
+      for (let i = 0; i < raw.length; i++) pcmBytes[i] = raw.charCodeAt(i);
+      const wavHeader = new ArrayBuffer(44);
+      const view = new DataView(wavHeader);
+      const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+      writeStr(0, "RIFF");
+      view.setUint32(4, 36 + pcmBytes.length, true);
+      writeStr(8, "WAVE");
+      writeStr(12, "fmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, "data");
+      view.setUint32(40, pcmBytes.length, true);
+      const blob = new Blob([wavHeader, pcmBytes], { type: "audio/wav" });
+      return URL.createObjectURL(blob);
+    }
+
+    async function speakText(text, btnEl = null) {
+      const cleanText = String(text || "").trim();
+      if (!cleanText) return;
+
+      if (activeAudio) {
+        activeAudio.pause();
+        activeAudio = null;
+      }
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+
+      const cacheKey = `${getTtsModel()}|${getTtsVoice()}|${cleanText}`;
+      if (ttsMemoryCache.has(cacheKey)) {
+        const audio = new Audio(ttsMemoryCache.get(cacheKey));
+        activeAudio = audio;
+        await audio.play();
+        return;
+      }
+
+      const key = getApiKey();
+      if (!key) {
+        showBanner("No API key set — using local browser voice.", false);
+        speakBrowserFallback(cleanText);
+        return;
+      }
+
+      const origText = btnEl ? btnEl.textContent : "";
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = "Loading Gemini Voice..."; }
+
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(getTtsModel())}:generateContent?key=${encodeURIComponent(key)}`;
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: cleanText }] }],
+            generationConfig: {
+              responseModalities: ["AUDIO"],
+              speechConfig: {
+                voiceConfig: {
+                  prebuiltVoiceConfig: { voiceName: getTtsVoice() }
+                }
+              }
+            }
+          })
+        });
+        if (!res.ok) {
+          const errText = await res.text().catch(() => "");
+          throw new Error(`TTS HTTP ${res.status}: ${errText.slice(0, 120)}`);
+        }
+        const json = await res.json();
+        const inline = json?.candidates?.[0]?.content?.parts?.[0]?.inlineData;
+        if (!inline?.data) throw new Error("No audio data returned by Gemini TTS.");
+
+        const mime = inline.mimeType || "audio/L16;rate=24000";
+        const rateMatch = mime.match(/rate=(\d+)/);
+        const rate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+        const audioUrl = mime.includes("wav") || mime.includes("mpeg") || mime.includes("mp3")
+          ? `data:${mime};base64,${inline.data}`
+          : pcm16Base64ToWavUrl(inline.data, rate);
+
+        ttsMemoryCache.set(cacheKey, audioUrl);
+        const audio = new Audio(audioUrl);
+        activeAudio = audio;
+        await audio.play();
+      } catch (err) {
+        showBanner(`Gemini TTS fallback to local voice (${err.message}).`, true);
+        speakBrowserFallback(cleanText);
+      } finally {
+        if (btnEl) { btnEl.disabled = false; btnEl.textContent = origText; }
+      }
     }
 
     function loadStreak() {
@@ -458,11 +543,15 @@
     }
 
     function saveTodaySession(data, source) {
-      localStorage.setItem(KEYS.session, JSON.stringify({
-        date: todayKey(),
-        source,
-        data
-      }));
+      localStorage.setItem(KEYS.session, JSON.stringify({ date: todayKey(), source, data }));
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
     function renderSession(session, sourceLabel) {
@@ -479,11 +568,12 @@
           <div class="line-tag">${escapeHtml(line.tag)}</div>
           <div class="line-text">${escapeHtml(line.text)}</div>
           <div class="btn-row">
-            <button class="btn btn-primary" type="button">Listen &amp; Replay</button>
+            <button class="btn btn-primary" type="button">Listen (Gemini TTS)</button>
           </div>
           <div class="tip-text">${escapeHtml(line.tip || "")}</div>
         `;
-        box.querySelector("button").addEventListener("click", () => speakText(line.text));
+        const btn = box.querySelector("button");
+        btn.addEventListener("click", () => speakText(line.text, btn));
         linesEl.appendChild(box);
       });
 
@@ -497,31 +587,21 @@
           <div class="phrase-sub">${escapeHtml(p.meaning)}</div>
           <div class="tip-text">Example: "${escapeHtml(p.example)}"</div>
           <div class="btn-row">
-            <button class="btn btn-secondary" type="button">Hear Phrase</button>
+            <button class="btn btn-secondary" type="button">Hear Phrase (Gemini TTS)</button>
           </div>
         `;
-        card.querySelector("button").addEventListener("click", () => speakText(`${p.phrase}. ${p.example}`));
+        const btn = card.querySelector("button");
+        btn.addEventListener("click", () => speakText(`${p.phrase} ${p.example}`, btn));
         phrasesEl.appendChild(card);
       });
     }
 
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
     async function callGemini(parts, expectJson = false) {
       const key = getApiKey();
-      if (!key) throw new Error("No API key saved. Tap the gear icon to add your Google AI Studio key.");
-      const model = getModel();
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+      if (!key) throw new Error("No API key saved.");
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(getModel())}:generateContent?key=${encodeURIComponent(key)}`;
       const body = { contents: [{ parts }] };
-      if (expectJson) {
-        body.generationConfig = { responseMimeType: "application/json" };
-      }
+      if (expectJson) body.generationConfig = { responseMimeType: "application/json" };
       const res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -545,8 +625,7 @@
       try {
         const prompt = [
           "Create ONE 5-minute daily English speaking workout for a non-native creator making honest Facebook Reels hotel pre-booking audits for Western viewers (without staying at the hotel).",
-          "Use very short, clear sentences easy to pronounce. Keep the focus on pacing, cutting pauses, and natural honesty.",
-          "Return ONLY valid JSON matching this schema:",
+          "Use very short, clear sentences easy to pronounce. Return ONLY valid JSON:",
           `{"topic":"string","goal":"string","lines":[{"tag":"Hook (0-3s)","text":"string","tip":"string"},{"tag":"Proof","text":"string","tip":"string"},{"tag":"Honest Verdict","text":"string","tip":"string"}],"phrases":[{"phrase":"string","meaning":"string","example":"string"},{"phrase":"string","meaning":"string","example":"string"}]}`
         ].join("\n");
         const raw = await callGemini([{ text: prompt }], true);
@@ -555,7 +634,7 @@
         currentSession = parsed;
         saveTodaySession(parsed, "Gemini AI");
         renderSession(parsed, "Gemini AI");
-        showBanner("Fresh AI workout generated and cached locally for today.");
+        showBanner("Fresh AI workout generated and cached for today.");
       } catch (err) {
         showBanner(`Using local fallback (${err.message}).`, true);
       } finally {
@@ -585,14 +664,11 @@
         lastAudioMime = MediaRecorder.isTypeSupported("audio/webm;codecs=opus") ? "audio/webm;codecs=opus"
           : MediaRecorder.isTypeSupported("audio/mp4") ? "audio/mp4" : "audio/webm";
         mediaRecorder = new MediaRecorder(stream, { mimeType: lastAudioMime });
-        mediaRecorder.ondataavailable = (e) => {
-          if (e.data && e.data.size > 0) audioChunks.push(e.data);
-        };
+        mediaRecorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) audioChunks.push(e.data); };
         mediaRecorder.onstop = () => {
           lastAudioBlob = new Blob(audioChunks, { type: lastAudioMime.split(";")[0] });
-          const url = URL.createObjectURL(lastAudioBlob);
           const audioEl = $("playbackAudio");
-          audioEl.src = url;
+          audioEl.src = URL.createObjectURL(lastAudioBlob);
           audioEl.classList.remove("hidden");
           $("analyzeBtn").classList.remove("hidden");
           $("analysisStatus").textContent = `Recorded ${Math.max(1, Math.round(lastAudioBlob.size / 1024))} KB. Ready to analyze.`;
@@ -610,9 +686,7 @@
     }
 
     function stopRecording() {
-      if (mediaRecorder && mediaRecorder.state !== "inactive") {
-        mediaRecorder.stop();
-      }
+      if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
       $("stopBtn").classList.add("hidden");
       $("recBtn").classList.remove("hidden");
     }
@@ -620,10 +694,7 @@
     function blobToBase64(blob) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
-        reader.onloadend = () => {
-          const result = String(reader.result || "");
-          resolve(result.split(",")[1] || "");
-        };
+        reader.onloadend = () => resolve(String(reader.result || "").split(",")[1] || "");
         reader.onerror = reject;
         reader.readAsDataURL(blob);
       });
@@ -647,35 +718,26 @@
           "Return ONLY valid JSON with keys:",
           `{"transcript":"what you actually heard","pacing":"short feedback on speed and pauses","pronunciation":"1-2 specific words to improve and how to say them","tip":"one simple encouraging tip to hold Western viewers"}`
         ].join("\n");
-        const cleanMime = lastAudioMime.split(";")[0];
         const raw = await callGemini([
           { text: prompt },
-          { inlineData: { mimeType: cleanMime, data: base64Audio } }
+          { inlineData: { mimeType: lastAudioMime.split(";")[0], data: base64Audio } }
         ], true);
         const data = JSON.parse(raw.replace(/```json|```/g, "").trim());
         box.innerHTML = `
-          <h4>What Gemini Heard</h4>
-          <p>${escapeHtml(data.transcript)}</p>
-          <h4>Pauses &amp; Pacing</h4>
-          <p>${escapeHtml(data.pacing)}</p>
-          <h4>Pronunciation Focus</h4>
-          <p>${escapeHtml(data.pronunciation)}</p>
-          <h4>Reel Retention Tip</h4>
-          <p>${escapeHtml(data.tip)}</p>
+          <h4>What Gemini Heard</h4><p>${escapeHtml(data.transcript)}</p>
+          <h4>Pauses &amp; Pacing</h4><p>${escapeHtml(data.pacing)}</p>
+          <h4>Pronunciation Focus</h4><p>${escapeHtml(data.pronunciation)}</p>
+          <h4>Reel Retention Tip</h4><p>${escapeHtml(data.tip)}</p>
         `;
         box.classList.remove("hidden");
         $("analysisStatus").textContent = "Analysis complete (1 API call used).";
       } catch (err) {
         box.innerHTML = `
           <h4>Local Self-Check Fallback</h4>
-          <p>Could not reach Gemini (${escapeHtml(err.message)}). Play your recording above and check:</p>
-          <p>1. Are there silent gaps longer than 1 second you can trim in your editor?</p>
-          <p>2. Did you clearly finish the last consonant sound of key words?</p>
-          <p>3. Tap "Listen &amp; Replay" in Step 1, then try one more take.</p>
+          <p>Could not reach Gemini (${escapeHtml(err.message)}). Check long silent pauses and word endings in your recording.</p>
         `;
         box.classList.remove("hidden");
         $("analysisStatus").textContent = "Switched to local fallback.";
-        showBanner(`API analysis failed (${err.message}). Local checklist shown instead.`, true);
       } finally {
         btn.disabled = false;
         btn.textContent = "Analyze My Speech (1 Call)";
@@ -692,22 +754,15 @@
         localStorage.setItem(KEYS.lastDone, today);
       }
       loadStreak();
-
       const history = JSON.parse(localStorage.getItem(KEYS.history) || "[]");
       (currentSession?.phrases || []).forEach((p) => {
         if (!history.some((h) => h.phrase.toLowerCase() === p.phrase.toLowerCase())) {
-          history.unshift({
-            phrase: p.phrase,
-            meaning: p.meaning,
-            example: p.example,
-            topic: currentSession.topic,
-            date: today
-          });
+          history.unshift({ phrase: p.phrase, meaning: p.meaning, example: p.example, topic: currentSession.topic, date: today });
         }
       });
       localStorage.setItem(KEYS.history, JSON.stringify(history));
       renderHistory();
-      showBanner(`Saved! Day ${streak} streak updated and phrases added to Learned History.`);
+      showBanner(`Saved! Day ${streak} streak updated.`);
     }
 
     function renderHistory() {
@@ -715,10 +770,7 @@
       const history = JSON.parse(localStorage.getItem(KEYS.history) || "[]");
       const list = $("historyList");
       const filtered = history.filter((item) =>
-        !q ||
-        item.phrase.toLowerCase().includes(q) ||
-        item.meaning.toLowerCase().includes(q) ||
-        (item.topic || "").toLowerCase().includes(q)
+        !q || item.phrase.toLowerCase().includes(q) || item.meaning.toLowerCase().includes(q) || (item.topic || "").toLowerCase().includes(q)
       );
       if (!filtered.length) {
         list.innerHTML = `<p class="muted">No saved phrases yet. Complete today's workout to build your library.</p>`;
@@ -732,11 +784,10 @@
           <div class="phrase-head">${escapeHtml(item.phrase)}</div>
           <div class="phrase-sub">${escapeHtml(item.meaning)} &bull; ${escapeHtml(item.date)}</div>
           <div class="tip-text">"${escapeHtml(item.example)}"</div>
-          <div class="btn-row">
-            <button class="btn btn-secondary" type="button">Hear Phrase</button>
-          </div>
+          <div class="btn-row"><button class="btn btn-secondary" type="button">Hear Phrase (Gemini TTS)</button></div>
         `;
-        card.querySelector("button").addEventListener("click", () => speakText(`${item.phrase}. ${item.example}`));
+        const btn = card.querySelector("button");
+        btn.addEventListener("click", () => speakText(`${item.phrase} ${item.example}`, btn));
         list.appendChild(card);
       });
     }
@@ -755,6 +806,8 @@
     $("settingsBtn").addEventListener("click", () => {
       $("apiKeyInput").value = getApiKey();
       $("modelInput").value = getModel();
+      $("ttsModelInput").value = getTtsModel();
+      $("ttsVoiceInput").value = getTtsVoice();
       $("voiceRate").value = String(getVoiceRate());
       $("keyTestResult").textContent = "";
       $("settingsModal").classList.add("open");
@@ -763,8 +816,14 @@
     $("saveSettingsBtn").addEventListener("click", () => {
       localStorage.setItem(KEYS.apiKey, $("apiKeyInput").value.trim());
       localStorage.setItem(KEYS.model, $("modelInput").value);
+      localStorage.setItem(KEYS.ttsModel, $("ttsModelInput").value);
+      localStorage.setItem(KEYS.ttsVoice, $("ttsVoiceInput").value);
       localStorage.setItem(KEYS.rate, $("voiceRate").value);
-      $("keyTestResult").textContent = "Settings saved locally in your browser.";
+      $("keyTestResult").textContent = "Settings saved locally.";
+    });
+    $("clearTtsCacheBtn").addEventListener("click", () => {
+      ttsMemoryCache.clear();
+      $("keyTestResult").textContent = "Gemini TTS memory cache cleared.";
     });
     $("testKeyBtn").addEventListener("click", async () => {
       localStorage.setItem(KEYS.apiKey, $("apiKeyInput").value.trim());
